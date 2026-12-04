@@ -74,7 +74,7 @@ void main() {
     final f = await fixture();
     f.rows = [f.row('one'), f.row('two'), f.row('three')];
     f.beforeAdmission = (name) async {
-      if (name != 'one.communities.buzz.xyz') {
+      if (name != 'one.relay.colmenis.com') {
         throw AccountFailure.unavailable;
       }
     };
@@ -83,14 +83,14 @@ void main() {
     await f.flow.skipFailedCommunity();
     expect(f.flow.stage, HostedFlowStage.blocked);
     f.flow.backToCommunityChoices();
-    f.flow.chooseLandingCommunity('wss://two.communities.buzz.xyz');
+    f.flow.chooseLandingCommunity('wss://two.relay.colmenis.com');
     f.beforeAdmission = null;
     await f.flow.addSelectedCommunities();
     expect(f.admitted, [
-      'one.communities.buzz.xyz',
-      'two.communities.buzz.xyz',
+      'one.relay.colmenis.com',
+      'two.relay.colmenis.com',
     ]);
-    expect(f.openedCommunity, 'wss://two.communities.buzz.xyz');
+    expect(f.openedCommunity, 'wss://two.relay.colmenis.com');
   });
 
   test('malformed list targets cannot authorize admission', () async {
@@ -107,7 +107,7 @@ void main() {
     await f.flow.initialize();
     f.rows = [f.row('a-one'), f.row('a-two')];
     f.beforeAdmission = (name) async {
-      if (name == 'a-two.communities.buzz.xyz') {
+      if (name == 'a-two.relay.colmenis.com') {
         throw AccountFailure.unavailable;
       }
     };
@@ -115,7 +115,7 @@ void main() {
     expect(f.flow.stage, HostedFlowStage.chooseCommunities);
     expect(f.admitted, isEmpty);
     await f.flow.addSelectedCommunities();
-    expect(f.admitted, ['a-one.communities.buzz.xyz']);
+    expect(f.admitted, ['a-one.relay.colmenis.com']);
     f.expired = true;
     await f.flow.retry();
     expect(f.flow.stage, HostedFlowStage.signIn);
@@ -145,8 +145,8 @@ void main() {
     await completed.future.timeout(const Duration(seconds: 2));
     await f.flow.addSelectedCommunities();
     expect(f.admitted, [
-      'a-one.communities.buzz.xyz',
-      'b-one.communities.buzz.xyz',
+      'a-one.relay.colmenis.com',
+      'b-one.relay.colmenis.com',
     ]);
   });
 }

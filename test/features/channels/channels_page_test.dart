@@ -1873,8 +1873,8 @@ void main() {
       Community(
         id: 'bravo',
         // Hosted communities without relay metadata store their host.
-        name: 'bravo.communities.buzz.xyz',
-        relayUrl: 'wss://bravo.communities.buzz.xyz',
+        name: 'bravo.relay.colmenis.com',
+        relayUrl: 'wss://bravo.relay.colmenis.com',
         addedAt: DateTime(2025),
       ),
     ];
@@ -1921,7 +1921,7 @@ void main() {
 
     expect(find.byTooltip('Close community switcher'), findsOneWidget);
     expect(find.text('alpha.example.com'), findsNothing);
-    expect(find.text('bravo.communities.buzz.xyz'), findsNothing);
+    expect(find.text('bravo.relay.colmenis.com'), findsNothing);
     expect(
       find.descendant(of: options, matching: find.text('bravo')),
       findsOneWidget,

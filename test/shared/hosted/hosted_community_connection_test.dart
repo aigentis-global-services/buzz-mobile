@@ -27,7 +27,7 @@ void main() {
             : f.keys;
         final existing = Community.create(
           name: 'Saved name',
-          relayUrl: 'wss://one.communities.buzz.xyz:443/',
+          relayUrl: 'wss://one.relay.colmenis.com:443/',
           pubkey: savedKeys.public,
           nsec: savedKeys.nsec,
         );
@@ -51,7 +51,7 @@ void main() {
         addTearDown(admission.dispose);
         final operation = connectHostedCommunity(
           link: const AddCommunityDeepLink(
-            relayUrl: 'wss://one.communities.buzz.xyz',
+            relayUrl: 'wss://one.relay.colmenis.com',
             name: 'one',
           ),
           subject: 'owner',

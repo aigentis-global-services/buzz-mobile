@@ -108,7 +108,7 @@ void main() {
         base64Url.encode(
           utf8.encode(
             jsonEncode({
-              'relayUrl': 'https://paired.communities.buzz.xyz',
+              'relayUrl': 'https://paired.relay.colmenis.com',
               'nsec': f.keys.nsec,
               'pubkey': f.keys.public,
             }),
@@ -126,7 +126,7 @@ void main() {
       // A root-navigator choice modal must remain actionable above pushed Add.
       f.rows = [f.row('one'), f.row('two')];
       f.beforeAdmission = (name) async {
-        if (name == 'two.communities.buzz.xyz') {
+        if (name == 'two.relay.colmenis.com') {
           throw const SavedCommunityIdentityConflict();
         }
       };
@@ -162,14 +162,14 @@ void main() {
       f.beforeAdmission = null;
       await tester.tap(find.byType(CommunityGridOption).first);
       await tester.pumpAndSettle();
-      expect(f.admitted, ['one.communities.buzz.xyz']);
+      expect(f.admitted, ['one.relay.colmenis.com']);
       expect(find.byType(OnboardingAppEntry), findsNothing);
       expect(find.text('Add community').hitTestable(), findsOneWidget);
       f.admitted.clear();
       f.rows = [];
       await f.flow.leave();
     }
-    if (HostedEnvironment.requiresAuth('paired.communities.buzz.xyz')) {
+    if (HostedEnvironment.requiresAuth('paired.relay.colmenis.com')) {
       await openEntry();
       final admission = Completer<void>();
       f.beforeAdmission = (_) => admission.future;
@@ -198,8 +198,8 @@ void main() {
       f.beforeAdmission = null;
       await tester.tap(find.text('Try again').hitTestable());
       await tester.pumpAndSettle();
-      expect(f.admitted, ['paired.communities.buzz.xyz']);
-      expect(f.remembered, contains('wss://paired.communities.buzz.xyz'));
+      expect(f.admitted, ['paired.relay.colmenis.com']);
+      expect(f.remembered, contains('wss://paired.relay.colmenis.com'));
       expect(find.byType(OnboardingAppEntry), findsNothing);
       expect(find.text('Add community').hitTestable(), findsOneWidget);
 
@@ -391,7 +391,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(OnboardingAppEntry), findsNothing);
     expect(container.read(hostedInlineEntryProvider), isFalse);
-    if (HostedEnvironment.requiresAuth('invited.communities.buzz.xyz')) {
+    if (HostedEnvironment.requiresAuth('invited.relay.colmenis.com')) {
       f.expired = true;
       container
           .read(pendingDeepLinkProvider.notifier)
@@ -400,7 +400,7 @@ void main() {
               scheme: 'buzz',
               host: 'join',
               queryParameters: {
-                'relay': 'wss://invited.communities.buzz.xyz',
+                'relay': 'wss://invited.relay.colmenis.com',
                 'code': 'invite',
               },
             ),
@@ -427,7 +427,7 @@ void main() {
     await f.flow.stagePairedCommunity(
       Community.create(
         name: 'Restored',
-        relayUrl: 'wss://restored.communities.buzz.xyz',
+        relayUrl: 'wss://restored.relay.colmenis.com',
         pubkey: f.keys.public,
         nsec: f.keys.nsec,
       ),

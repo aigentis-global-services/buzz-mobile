@@ -13,19 +13,35 @@ Builderlab. Set all three or none:
 
 ```bash
 flutter run \
-  --dart-define=BUZZ_DISTRIBUTION=public \
-  --dart-define=BUZZ_BUILDERLAB_URL=https://app.builderlab.xyz \
-  --dart-define=BUZZ_BUILDERLAB_RELAYS=communities.buzz.xyz
+  --dart-define=BUZZ_DISTRIBUTION=internal \
+  --dart-define=BUZZ_BUILDERLAB_URL=https://builderlab.colmenis.com \
+  --dart-define=BUZZ_BUILDERLAB_RELAYS=relay.colmenis.com
 ```
+
+**Colmenis (aiGentis) builds.** Only the `internal` build is used. The defines
+live in `config/colmenis/{prod,dev,local}.json` (prod: `colmenis.com`, dev:
+`*.dev.colmenis.com`, local: `*.colmenis.localhost`, which needs `infra/local`
+running and the mkcert root trusted on the device or simulator):
+
+```bash
+just mobile-run-colmenis dev                 # flutter run with the dev defines
+just mobile-build-android-colmenis prod      # unsigned debug APK, prod defines
+flutter build ipa --dart-define-from-file=config/colmenis/prod.json
+```
+
+The app id and sign-in callback scheme are `com.colmenis.buzz.mobile`
+(`com.colmenis.buzz.dev.mobile` for debug builds on iOS). BuilderLab must allow
+`com.colmenis.buzz.mobile:/auth/callback` as the `returnTo` target.
 
 - `BUZZ_DISTRIBUTION`: `public` or `internal`. See the
   [public build](../CONTEXT.md#public-build) and
   [internal build](../CONTEXT.md#internal-build), and
   [ADR 0001](../docs/adr/0001-internal-and-public-mobile-builds.md).
 - `BUZZ_BUILDERLAB_URL`: the build's Builderlab HTTPS origin. On iOS, sign-in
-  currently opens only Builderlab's own hosts (`app.builderlab.xyz`, or a
-  `<tenant>.builderlab.xyz` organization) and their staging equivalents; the
-  native browser bridge refuses any other origin.
+  opens only an exact allow-list in `ios/Runner/BuzzBrowserAuthBridge.swift`
+  (`builderlab.colmenis.com`, `builderlab.dev.colmenis.com`, and
+  `builderlab.colmenis.localhost` in Debug builds only); the native browser
+  bridge refuses any other origin.
 - `BUZZ_BUILDERLAB_RELAYS`: comma-separated DNS domains whose relays use that
   Builderlab's session. Entries match the domain itself and its subdomains,
   case-insensitively. Use DNS names, not URLs or wildcards.
@@ -162,8 +178,8 @@ cd mobile && flutter run --dart-define=BUZZ_PUSH_GATEWAY_URL=https://push.exampl
 
 Debug builds produced from a git worktree get a unique app identifier keyed
 to the **worktree directory name**
-(`xyz.block.buzz.dev.mobile.<slug>` on iOS,
-`xyz.block.buzz.mobile.<slug>` on Android) plus a display-only branch label
+(`com.colmenis.buzz.dev.mobile.<slug>` on iOS,
+`com.colmenis.buzz.mobile.<slug>` on Android) plus a display-only branch label
 in the app name (`Buzz (my-branch)`, or a short SHA when the worktree is
 detached). Because the identifier follows the directory rather than the
 branch, one worktree keeps exactly one installed app — and its login state —
@@ -218,7 +234,7 @@ BUZZ_ANDROID_DEBUG_ID_SUFFIX=".huddles_829c" \
 ```
 
 This example produces the debug-only package
-`xyz.block.buzz.mobile.huddles_829c` with the launcher label `Buzz Huddles`.
+`com.colmenis.buzz.mobile.huddles_829c` with the launcher label `Buzz Huddles`.
 The suffix must start with a dot followed by a lowercase letter and may contain
 only lowercase letters, digits, and underscores. Release and profile builds
 ignore these overrides and retain the production package and name.

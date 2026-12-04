@@ -44,7 +44,7 @@ void main() {
   var current = true;
   var reads = 0;
   const link = AddCommunityDeepLink(
-    relayUrl: 'wss://joined.communities.buzz.xyz',
+    relayUrl: 'wss://joined.relay.colmenis.com',
     name: 'Joined',
   );
 

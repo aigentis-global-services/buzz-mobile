@@ -605,7 +605,7 @@ void main() {
       await flow.start(
         const AddCommunityDeepLink(
           name: 'Joined',
-          relayUrl: 'wss://joined.communities.buzz.xyz',
+          relayUrl: 'wss://joined.relay.colmenis.com',
         ),
       );
       expect(flow.stage, HostedFlowStage.complete);

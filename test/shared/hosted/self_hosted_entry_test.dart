@@ -64,7 +64,7 @@ void main() {
     'reserved hosted domains refuse imported and generated identities',
     () async {
       for (final address in [
-        'wss://team.communities.buzz.xyz',
+        'wss://team.relay.colmenis.com',
         'wss://team.communities.public.builderlabstaging.xyz',
         'wss://BUILDERLAB.XYZ.',
       ]) {

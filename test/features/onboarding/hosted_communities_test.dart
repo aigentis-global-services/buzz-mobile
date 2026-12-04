@@ -277,11 +277,11 @@ void main() {
         await tester.tap(find.byType(CommunityGridOption).first);
         await tester.pumpAndSettle();
         expect(find.byType(CommunityGridOption), findsNothing);
-        expect(f.admitted, ['one.communities.buzz.xyz']);
+        expect(f.admitted, ['one.relay.colmenis.com']);
         expect(find.byType(HostedConnectPage), findsNothing);
         f.admitted.clear();
         f.beforeAdmission = (name) async {
-          if (name == 'two.communities.buzz.xyz') {
+          if (name == 'two.relay.colmenis.com') {
             throw const SavedCommunityIdentityConflict();
           }
         };
@@ -299,7 +299,7 @@ void main() {
         expect(find.byType(HostedConnectPage), findsNothing);
         f.admitted.clear();
         f.beforeAdmission = (name) async {
-          if (name == 'two.communities.buzz.xyz') throw AccountFailure.rejected;
+          if (name == 'two.relay.colmenis.com') throw AccountFailure.rejected;
         };
         await tester.tap(find.text('Find my communities'));
         await tester.pumpAndSettle();
@@ -325,7 +325,7 @@ void main() {
         await tester.tap(find.text('Skip this community'));
         await tester.pumpAndSettle();
         expect(f.admitted, isEmpty);
-        expect(f.openedCommunity, 'wss://one.communities.buzz.xyz');
+        expect(f.openedCommunity, 'wss://one.relay.colmenis.com');
         expect(find.byType(HostedConnectPage), findsNothing);
       }
     },

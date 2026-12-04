@@ -20,7 +20,7 @@ void main() {
     '0000000000000000000000000000000000000000000000000000000000000001',
   );
   const invite = InviteDeepLink(
-    relayUrl: 'wss://example.communities.buzz.xyz',
+    relayUrl: 'wss://example.relay.colmenis.com',
     code: 'invite',
     policyReceipt: 'policy',
   );
@@ -92,7 +92,7 @@ void main() {
     expect(
       event.tags.map((tag) => tag.toList()).toList(),
       contains(
-        equals(['u', 'https://example.communities.buzz.xyz/api/invites/claim']),
+        equals(['u', 'https://example.relay.colmenis.com/api/invites/claim']),
       ),
     );
     expect(
@@ -206,7 +206,7 @@ void main() {
       },
     );
     const link = AddCommunityDeepLink(
-      relayUrl: 'wss://example.communities.buzz.xyz',
+      relayUrl: 'wss://example.relay.colmenis.com',
       name: 'Wes',
     );
     final result = delayed.prepare(
@@ -250,7 +250,7 @@ void main() {
     await expectLater(
       admission.prepare(
         const InviteDeepLink(
-          relayUrl: 'wss://communities.buzz.xyz.attacker.test',
+          relayUrl: 'wss://relay.colmenis.com.attacker.test',
           code: 'i',
         ),
         'owner',

@@ -84,3 +84,13 @@ mobile-dev:
 mobile-clean:
     ./scripts/mobile-worktree-clean.sh
 
+
+# Colmenis (aiGentis) internal build defines: config/colmenis/{prod,dev,local}.json
+# Run the internal build on the iOS simulator or a connected device: `just mobile-run-colmenis dev`
+mobile-run-colmenis env="dev":
+    unset GIT_DIR GIT_WORK_TREE; cd {{mobile_dir}} && flutter run --dart-define-from-file=config/colmenis/{{env}}.json
+
+# Compile an unsigned Android debug APK with the Colmenis internal defines
+mobile-build-android-colmenis env="dev":
+    ./scripts/mobile-worktree-overrides.sh
+    unset GIT_DIR GIT_WORK_TREE; cd {{mobile_dir}} && flutter build apk --debug --no-pub --dart-define-from-file=config/colmenis/{{env}}.json
