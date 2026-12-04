@@ -141,10 +141,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('team.example:8443'), findsOneWidget);
         expect(find.text('team.example:9443'), findsOneWidget);
-        expect(
-          find.text('unsupported.relay.colmenis.com:8443'),
-          findsNothing,
-        );
+        expect(find.text('unsupported.relay.colmenis.com:8443'), findsNothing);
         expect(find.text('hosted'), mixed ? findsOneWidget : findsNothing);
         expect(
           fixture.requests.where((p) => p.contains('nostr-identities')),

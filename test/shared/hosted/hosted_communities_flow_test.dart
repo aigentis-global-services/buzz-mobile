@@ -86,10 +86,7 @@ void main() {
     f.flow.chooseLandingCommunity('wss://two.relay.colmenis.com');
     f.beforeAdmission = null;
     await f.flow.addSelectedCommunities();
-    expect(f.admitted, [
-      'one.relay.colmenis.com',
-      'two.relay.colmenis.com',
-    ]);
+    expect(f.admitted, ['one.relay.colmenis.com', 'two.relay.colmenis.com']);
     expect(f.openedCommunity, 'wss://two.relay.colmenis.com');
   });
 
