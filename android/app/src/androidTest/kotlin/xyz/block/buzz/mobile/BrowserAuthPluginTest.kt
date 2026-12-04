@@ -37,12 +37,12 @@ class BrowserAuthPluginTest {
         val second = messenger.start("second")
         plugin.onPause()
         plugin.onNewIntent(Intent(Intent.ACTION_VIEW, Uri.parse(
-            "xyz.block.buzz.mobile:/auth/callback?state=first&code=old",
+            "com.colmenis.buzz.mobile:/auth/callback?state=first&code=old",
         )))
         plugin.onResume() // Return caused by the stale callback, not dismissal.
         assertEquals(0, second.replies)
         plugin.onPause() // The current browser can still complete.
-        val callback = "xyz.block.buzz.mobile:/auth/callback?state=second&code=code"
+        val callback = "com.colmenis.buzz.mobile:/auth/callback?state=second&code=code"
         plugin.onNewIntent(Intent(Intent.ACTION_VIEW, Uri.parse(callback)))
         plugin.onResume()
         assertEquals(callback, second.value)
@@ -78,7 +78,7 @@ class BrowserAuthPluginTest {
     private class Messenger : BinaryMessenger {
         var handler: BinaryMessenger.BinaryMessageHandler? = null
         fun start(state: String) = call("start", mapOf(
-            "url" to "https://app.builderlab.xyz/api/goose/v1/auth/login?state=$state",
+            "url" to "https://builderlab.colmenis.com/api/goose/v1/auth/login?state=$state",
         ))
         fun call(method: String, arguments: Any?): Reply {
             val reply = Reply()

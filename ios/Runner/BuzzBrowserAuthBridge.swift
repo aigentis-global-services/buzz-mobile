@@ -40,7 +40,7 @@ final class BuzzBrowserAuthBridge: NSObject, ASWebAuthenticationPresentationCont
       self.pending = result
       let attemptID = UUID()
       self.attemptID = attemptID
-      let session = ASWebAuthenticationSession(url: url, callbackURLScheme: "xyz.block.buzz.mobile") { [weak self] callback, error in
+      let session = ASWebAuthenticationSession(url: url, callbackURLScheme: "com.colmenis.buzz.mobile") { [weak self] callback, error in
         DispatchQueue.main.async {
           guard self?.attemptID == attemptID else { return }
           let cancelled = (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin
@@ -58,19 +58,25 @@ final class BuzzBrowserAuthBridge: NSObject, ASWebAuthenticationPresentationCont
     }
   }
 
-  /// Builderlab login pages only: the public account's `/auth/native`, and a
-  /// tenant's CLI login on its own host for organization sign-in.
+  /// Colmenis (aiGentis) BuilderLab hosts that may start a sign-in: exact hosts,
+  /// no tenant or subdomain wildcards. Local development hosts are compiled in
+  /// only for Debug builds.
+  static let loginHosts: Set<String> = {
+    var hosts: Set<String> = ["builderlab.colmenis.com", "builderlab.dev.colmenis.com"]
+    #if DEBUG
+    hosts.insert("builderlab.colmenis.localhost")
+    #endif
+    return hosts
+  }()
+
+  /// The organization BuilderLab's own CLI login only. The identity provider
+  /// (Keycloak, `sso.colmenis.com`) is reached by BuilderLab's redirect, never
+  /// opened directly by the app.
   static func allowsLogin(_ url: URL) -> Bool {
     guard url.scheme == "https", let host = url.host?.lowercased(),
       url.user == nil, url.password == nil, url.port == nil, url.fragment == nil
     else { return false }
-    let publicHosts = ["app.builderlab.xyz", "app.builderlabstaging.xyz"]
-    if publicHosts.contains(host) { return url.path == "/auth/native" }
-    let tenant = ["builderlab.xyz", "builderlabstaging.xyz"].contains { domain in
-      let label = host.dropLast(domain.count + 1)
-      return host.hasSuffix(".\(domain)") && !label.isEmpty && !label.contains(".")
-    }
-    return tenant && url.path == "/api/goose/v1/auth/login"
+    return loginHosts.contains(host) && url.path == "/api/goose/v1/auth/login"
   }
 
   // Safari delivers a deep link before UIKit finishes activating our app.
