@@ -47,9 +47,9 @@ final class BrowserAuthBridgeTests: XCTestCase {
     var allowedURLs = [
       "https://builderlab.colmenis.com/api/goose/v1/auth/login?type=cli",
       "https://builderlab.colmenis.com/api/goose/v1/auth/login",
-      "https://builderlab.dev.colmenis.com/api/goose/v1/auth/login?type=cli",
     ]
     #if DEBUG
+    allowedURLs.append("https://builderlab.dev.colmenis.com/api/goose/v1/auth/login?type=cli")
     allowedURLs.append("https://builderlab.colmenis.localhost/api/goose/v1/auth/login")
     #endif
     for allowed in allowedURLs {
@@ -71,6 +71,7 @@ final class BrowserAuthBridgeTests: XCTestCase {
       "https://block.builderlab.xyz/api/goose/v1/auth/login",
     ]
     #if !DEBUG
+    refusedURLs.append("https://builderlab.dev.colmenis.com/api/goose/v1/auth/login")
     refusedURLs.append("https://builderlab.colmenis.localhost/api/goose/v1/auth/login")
     #endif
     for refused in refusedURLs {

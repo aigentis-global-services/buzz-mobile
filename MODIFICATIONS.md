@@ -11,8 +11,11 @@ configuration and branding so upstream merges stay cheap:
   callback scheme are `com.colmenis.buzz.mobile` (`com.colmenis.buzz.dev.mobile`
   for iOS debug). The Android Kotlin `namespace` and package directories keep
   the upstream `xyz.block.buzz.mobile` name to avoid renaming source trees.
-- The iOS sign-in allow-list accepts only exact Colmenis BuilderLab hosts
-  (local hosts in Debug builds only); the public Builderlab hosts are removed.
+- The iOS and Android sign-in allow-lists accept only exact Colmenis BuilderLab
+  hosts and the `/api/goose/v1/auth/login` path. Release builds allow only
+  `builderlab.colmenis.com`; the dev and local hosts are compiled in for Debug
+  builds only (`#if DEBUG` on iOS, `BuildConfig.DEBUG` on Android). The public
+  Builderlab hosts are removed. Dev-host sign-in therefore needs a debug build.
 - Display name is "Colmenis" (iOS `APP_DISPLAY_NAME`, Android `app_name`).
 - Internal build defines per environment in `config/colmenis/`, with
   `mobile-run-colmenis` and `mobile-build-android-colmenis` recipes.
