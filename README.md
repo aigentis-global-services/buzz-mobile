@@ -37,11 +37,12 @@ The app id and sign-in callback scheme are `com.colmenis.buzz.mobile`
   [public build](../CONTEXT.md#public-build) and
   [internal build](../CONTEXT.md#internal-build), and
   [ADR 0001](../docs/adr/0001-internal-and-public-mobile-builds.md).
-- `BUZZ_BUILDERLAB_URL`: the build's Builderlab HTTPS origin. On iOS, sign-in
-  opens only an exact allow-list in `ios/Runner/BuzzBrowserAuthBridge.swift`
-  (`builderlab.colmenis.com`, `builderlab.dev.colmenis.com`, and
-  `builderlab.colmenis.localhost` in Debug builds only); the native browser
-  bridge refuses any other origin.
+- `BUZZ_BUILDERLAB_URL`: the build's Builderlab HTTPS origin. Sign-in opens
+  only an exact allow-list, enforced natively on iOS
+  (`ios/Runner/BuzzBrowserAuthBridge.swift`) and Android
+  (`BrowserAuthPlugin.kt`): `builderlab.colmenis.com` in every build, plus
+  `builderlab.dev.colmenis.com` and `builderlab.colmenis.localhost` in Debug
+  builds only. The native browser bridge refuses any other origin.
 - `BUZZ_BUILDERLAB_RELAYS`: comma-separated DNS domains whose relays use that
   Builderlab's session. Entries match the domain itself and its subdomains,
   case-insensitively. Use DNS names, not URLs or wildcards.

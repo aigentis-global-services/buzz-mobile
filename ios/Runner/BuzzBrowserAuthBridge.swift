@@ -59,11 +59,12 @@ final class BuzzBrowserAuthBridge: NSObject, ASWebAuthenticationPresentationCont
   }
 
   /// Colmenis (aiGentis) BuilderLab hosts that may start a sign-in: exact hosts,
-  /// no tenant or subdomain wildcards. Local development hosts are compiled in
-  /// only for Debug builds.
+  /// no tenant or subdomain wildcards. Release builds allow only the production
+  /// host; the dev and local hosts are compiled in only for Debug builds.
   static let loginHosts: Set<String> = {
-    var hosts: Set<String> = ["builderlab.colmenis.com", "builderlab.dev.colmenis.com"]
+    var hosts: Set<String> = ["builderlab.colmenis.com"]
     #if DEBUG
+    hosts.insert("builderlab.dev.colmenis.com")
     hosts.insert("builderlab.colmenis.localhost")
     #endif
     return hosts
