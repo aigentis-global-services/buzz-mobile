@@ -44,7 +44,7 @@ class _Account extends BuilderlabAccountClient {
     if (subject.value == 'first') return firstResponse.future;
     return {
       'communities': [
-        {'community_url': 'wss://second.communities.buzz.xyz'},
+        {'community_url': 'wss://second.relay.colmenis.com'},
       ],
     };
   }
@@ -78,10 +78,10 @@ void main() {
       account.subject.value = 'second';
       await container.pump();
       final current = await container.read(knownCommunitiesProvider.future);
-      expect(current.single.relayUrl, 'wss://second.communities.buzz.xyz');
+      expect(current.single.relayUrl, 'wss://second.relay.colmenis.com');
       account.firstResponse.complete({
         'communities': [
-          {'community_url': 'wss://first.communities.buzz.xyz'},
+          {'community_url': 'wss://first.relay.colmenis.com'},
         ],
       });
       await container.pump();
@@ -114,7 +114,7 @@ void main() {
     });
     container.listen(knownCommunitiesProvider, (_, _) {});
     final shown = await container.read(knownCommunitiesProvider.future);
-    expect(shown.single.relayUrl, 'wss://second.communities.buzz.xyz');
+    expect(shown.single.relayUrl, 'wss://second.relay.colmenis.com');
     // A sync change refetches behind the current list.
     sync.retry();
     final refreshing = container.read(knownCommunitiesProvider);

@@ -498,7 +498,7 @@ void main() {
     expect(orgFailures, isEmpty);
 
     // A pending hosted login is untouched by the organization callback.
-    await hosted.start({'relay': 'wss://example.communities.buzz.xyz'});
+    await hosted.start({'relay': 'wss://example.relay.colmenis.com'});
     await org.start({'purpose': 'organization'});
     final second = Uri.parse(BrowserAuth.callback).replace(
       queryParameters: {
@@ -546,7 +546,7 @@ void main() {
       final orgCodes = <BrowserAuthCode>[];
       hosted.failures.listen(hostedFailures.add);
       org.codes.listen(orgCodes.add);
-      await hosted.start({'relay': 'wss://example.communities.buzz.xyz'});
+      await hosted.start({'relay': 'wss://example.relay.colmenis.com'});
       await hosted.dispose();
       // After a restart the abandoned hosted attempt is still saved, and stale.
       final restarted = BrowserAuth(now: () => now);

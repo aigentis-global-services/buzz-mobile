@@ -103,7 +103,7 @@ void main() {
     final account = _Account();
     var local = [
       'https://team.example:8443/',
-      'wss://one.communities.buzz.xyz',
+      'wss://one.relay.colmenis.com',
       'ws://insecure.example',
     ];
     final sync = KnownCommunitySync(
@@ -115,7 +115,7 @@ void main() {
     await sync.synchronize();
     expect(account.calls.map((c) => c.relay), [
       'wss://team.example:8443',
-      'wss://one.communities.buzz.xyz',
+      'wss://one.relay.colmenis.com',
     ]);
     expect(account.calls.every((c) => c.path.endsWith('/add')), isTrue);
     await sync.synchronize();
@@ -124,7 +124,7 @@ void main() {
     // Failed/cancelled local removal cannot delete the account entry.
     await sync.synchronize();
     expect(account.calls, hasLength(2));
-    local = ['wss://one.communities.buzz.xyz'];
+    local = ['wss://one.relay.colmenis.com'];
     await sync.synchronize();
     expect(account.calls.last.path, endsWith('/remove'));
     expect(account.calls.last.relay, 'wss://team.example:8443');
@@ -281,9 +281,9 @@ void main() {
         ..rows = [
           {'community_url': 'wss://team.example:8443/'},
           {'community_url': 'wss://team.example:9443'},
-          {'community_url': 'wss://one.communities.buzz.xyz:8443'},
-          {'community_url': 'wss://one.communities.buzz.xyz:443'},
-          {'community_url': 'wss://one.communities.buzz.xyz/'},
+          {'community_url': 'wss://one.relay.colmenis.com:8443'},
+          {'community_url': 'wss://one.relay.colmenis.com:443'},
+          {'community_url': 'wss://one.relay.colmenis.com/'},
           {'community_url': 'ws://insecure.example'},
           {'community_url': 'wss://user:pass@team.example'},
           {'community_url': 'wss://team.example/path'},
@@ -292,9 +292,9 @@ void main() {
       expect(all.map((c) => c.relayUrl), [
         'wss://team.example:8443',
         'wss://team.example:9443',
-        if (!HostedEnvironment.requiresAuth('one.communities.buzz.xyz'))
-          'wss://one.communities.buzz.xyz:8443',
-        'wss://one.communities.buzz.xyz',
+        if (!HostedEnvironment.requiresAuth('one.relay.colmenis.com'))
+          'wss://one.relay.colmenis.com:8443',
+        'wss://one.relay.colmenis.com',
       ]);
       expect(all.take(2).map((c) => c.name), [
         'team.example:8443',

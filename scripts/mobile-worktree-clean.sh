@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Uninstalls stale worktree-suffixed Buzz debug builds from booted iOS
 # simulators and connected Android devices/emulators. Unsuffixed app installs
-# (`xyz.block.buzz.dev.mobile` and `xyz.block.buzz.mobile`) are never
+# (`com.colmenis.buzz.dev.mobile` and `com.colmenis.buzz.mobile`) are never
 # touched. Only identifiers with a worktree suffix appended after the development
 # or production id are matched. Run `just mobile-clean` (or this script
 # directly); pass --dry-run to list what would be removed without uninstalling.
 set -euo pipefail
 
-ios_prefix="xyz.block.buzz.dev.mobile."
-android_prefix="xyz.block.buzz.mobile."
+ios_prefix="com.colmenis.buzz.dev.mobile."
+android_prefix="com.colmenis.buzz.mobile."
 
 dry_run=0
 if [[ "${1:-}" == "--dry-run" ]]; then

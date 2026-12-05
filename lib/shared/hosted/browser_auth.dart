@@ -44,7 +44,7 @@ class BrowserAuth {
     _owners.add(this);
   }
 
-  static const callback = 'xyz.block.buzz.mobile:/auth/callback';
+  static const callback = 'com.colmenis.buzz.mobile:/auth/callback';
   static final _owners = <BrowserAuth>{};
 
   /// The account origin this owner signs in to.
@@ -81,13 +81,13 @@ class BrowserAuth {
     _initialized = true;
     final links = AppLinks();
     _links = links.uriLinkStream.listen((uri) {
-      if (uri.scheme == 'xyz.block.buzz.mobile') {
+      if (uri.scheme == 'com.colmenis.buzz.mobile') {
         unawaited(receive(uri).catchError((Object _) {}));
       }
     }, onError: (Object _) => _fail(BrowserAuthFailure.unavailable));
     try {
       final initial = await links.getInitialLink();
-      if (initial != null && initial.scheme == 'xyz.block.buzz.mobile') {
+      if (initial != null && initial.scheme == 'com.colmenis.buzz.mobile') {
         await receive(initial);
       }
     } catch (_) {

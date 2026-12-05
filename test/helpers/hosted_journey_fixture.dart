@@ -119,7 +119,7 @@ class HostedJourneyFixture {
   Map<String, dynamic> row(String name) => {
     'id': name,
     'name': name,
-    'normalized_host': '$name.communities.buzz.xyz',
+    'normalized_host': '$name.relay.colmenis.com',
   };
 
   Future<void> initialize({
@@ -614,7 +614,7 @@ class HostedJourneyFixture {
             scheme: 'buzz',
             host: invite ? 'join' : 'add-community',
             queryParameters: {
-              'relay': 'wss://$name.communities.buzz.xyz',
+              'relay': 'wss://$name.relay.colmenis.com',
               if (invite) 'code': 'invite-$name',
               if (!invite) 'name': name,
             },

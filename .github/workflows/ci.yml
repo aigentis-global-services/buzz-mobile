@@ -103,7 +103,7 @@ jobs:
           flutter test
           --dart-define=BUZZ_DISTRIBUTION=public
           --dart-define=BUZZ_BUILDERLAB_URL=https://app.builderlab.xyz
-          --dart-define=BUZZ_BUILDERLAB_RELAYS=communities.buzz.xyz
+          --dart-define=BUZZ_BUILDERLAB_RELAYS=relay.colmenis.com
           test/shared/auth/community_entry_requirements_test.dart
           test/features/agents/agent_creation_link_journey_test.dart
           test/features/invites/invite_join_provider_test.dart

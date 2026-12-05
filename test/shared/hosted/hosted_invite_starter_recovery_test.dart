@@ -34,7 +34,7 @@ class _Recovery implements InviteJoinRecovery {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const invite = InviteDeepLink(
-    relayUrl: 'wss://invited.communities.buzz.xyz',
+    relayUrl: 'wss://invited.relay.colmenis.com',
     code: 'single-use',
   );
   late HostedCommunitiesFixture f;

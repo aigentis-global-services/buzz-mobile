@@ -107,7 +107,7 @@ class HostedCommunitiesFixture {
   Uri? opened;
 
   Map<String, dynamic> row(String name) => {
-    'community_url': 'wss://$name.communities.buzz.xyz',
+    'community_url': 'wss://$name.relay.colmenis.com',
   };
 
   Future<void> initialize({

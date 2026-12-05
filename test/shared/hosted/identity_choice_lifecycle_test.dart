@@ -33,7 +33,7 @@ void main() {
   late _Browser browser;
   late HostedFlow flow;
   const target = AddCommunityDeepLink(
-    relayUrl: 'wss://team.communities.buzz.xyz',
+    relayUrl: 'wss://team.relay.colmenis.com',
     name: 'Team',
   );
   setUp(() {

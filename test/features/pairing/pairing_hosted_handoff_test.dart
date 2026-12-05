@@ -18,7 +18,7 @@ void main() {
     test(
       'hosted pairing requires backup=$backup through real coordinator',
       () async {
-        if (!HostedEnvironment.requiresAuth('paired.communities.buzz.xyz')) {
+        if (!HostedEnvironment.requiresAuth('paired.relay.colmenis.com')) {
           return;
         }
         final f = HostedCommunitiesFixture();
@@ -53,7 +53,7 @@ void main() {
           await f.flow.confirmBackup!();
         }
         expect(legacyProbes, 0);
-        expect(f.admitted, backup ? ['paired.communities.buzz.xyz'] : isEmpty);
+        expect(f.admitted, backup ? ['paired.relay.colmenis.com'] : isEmpty);
         expect((await f.store.read())?.pubkey, f.keys.public);
       },
     );
@@ -67,7 +67,7 @@ void main() {
       await f.flow.stagePairedCommunity(
         Community.create(
           name: 'Paired',
-          relayUrl: 'https://paired.communities.buzz.xyz',
+          relayUrl: 'https://paired.relay.colmenis.com',
           pubkey: f.keys.public,
           nsec: f.keys.nsec,
           sensitiveActionPolicy: SensitiveActionPolicy.enabled,
@@ -104,7 +104,7 @@ void main() {
   test(
     'hosted pairing retains transfer but blocks conflicting account admission',
     () async {
-      if (!HostedEnvironment.requiresAuth('paired.communities.buzz.xyz')) {
+      if (!HostedEnvironment.requiresAuth('paired.relay.colmenis.com')) {
         return;
       }
       final f = HostedCommunitiesFixture();
@@ -142,7 +142,7 @@ void main() {
 String _payload(nostr.Keys keys) => base64Url.encode(
   utf8.encode(
     jsonEncode({
-      'relayUrl': 'https://paired.communities.buzz.xyz',
+      'relayUrl': 'https://paired.relay.colmenis.com',
       'nsec': keys.nsec,
       'pubkey': keys.public,
     }),
