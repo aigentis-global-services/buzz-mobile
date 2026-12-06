@@ -5,9 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('normalizes addresses through the existing community parser', () {
     for (final (value, relay) in [
-      (' team.relay.colmenis.com ', 'wss://team.relay.colmenis.com'),
-      ('https://team.relay.colmenis.com/', 'wss://team.relay.colmenis.com'),
-      ('wss://team.relay.colmenis.com', 'wss://team.relay.colmenis.com'),
+      (' team.relay.colmenis.ai ', 'wss://team.relay.colmenis.ai'),
+      ('https://team.relay.colmenis.ai/', 'wss://team.relay.colmenis.ai'),
+      ('wss://team.relay.colmenis.ai', 'wss://team.relay.colmenis.ai'),
       ('secondary.example', 'wss://secondary.example'),
       ('relay.example.com:8443', 'wss://relay.example.com:8443'),
     ]) {

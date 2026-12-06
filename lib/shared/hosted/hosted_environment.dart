@@ -66,7 +66,7 @@ abstract final class HostedEnvironment {
 
   /// The public Builderlab's communities, which a build without Builderlab
   /// still recognizes so a later public build finds them unchanged.
-  static const _publicCommunities = 'relay.colmenis.com';
+  static const _publicCommunities = 'relay.colmenis.ai';
 
   /// An internal build never treats a relay as a public community.
   static List<String> get _relayDomains =>

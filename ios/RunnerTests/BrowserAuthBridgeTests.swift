@@ -12,7 +12,7 @@ final class BrowserAuthBridgeTests: XCTestCase {
     let bridge = BuzzBrowserAuthBridge(messenger: messenger, isActive: { active },
       startSession: { _ in starts += 1; return true })
     defer { withExtendedLifetime(bridge) {} }
-    let arguments = ["url": "https://builderlab.colmenis.com/api/goose/v1/auth/login"]
+    let arguments = ["url": "https://builderlab.colmenis.ai/api/goose/v1/auth/login"]
     var results: [String] = []
     messenger.invoke("start", arguments: arguments) {
       results.append(($0 as? FlutterError)?.code ?? "success")
@@ -45,33 +45,33 @@ final class BrowserAuthBridgeTests: XCTestCase {
 
   func testAllowsOnlyColmenisBuilderlabLoginPages() {
     var allowedURLs = [
-      "https://builderlab.colmenis.com/api/goose/v1/auth/login?type=cli",
-      "https://builderlab.colmenis.com/api/goose/v1/auth/login",
+      "https://builderlab.colmenis.ai/api/goose/v1/auth/login?type=cli",
+      "https://builderlab.colmenis.ai/api/goose/v1/auth/login",
     ]
     #if DEBUG
-    allowedURLs.append("https://builderlab.dev.colmenis.com/api/goose/v1/auth/login?type=cli")
+    allowedURLs.append("https://builderlab.dev.colmenis.ai/api/goose/v1/auth/login?type=cli")
     allowedURLs.append("https://builderlab.colmenis.localhost/api/goose/v1/auth/login")
     #endif
     for allowed in allowedURLs {
       XCTAssertTrue(BuzzBrowserAuthBridge.allowsLogin(URL(string: allowed)!), allowed)
     }
     var refusedURLs = [
-      "http://builderlab.colmenis.com/api/goose/v1/auth/login",
-      "https://colmenis.com/api/goose/v1/auth/login",
-      "https://sso.colmenis.com/api/goose/v1/auth/login",
-      "https://evilbuilderlab.colmenis.com/api/goose/v1/auth/login",
-      "https://builderlab.colmenis.com.example.com/api/goose/v1/auth/login",
-      "https://builderlab.colmenis.com/api/goose/v1/auth/me",
-      "https://builderlab.colmenis.com/auth/native",
-      "https://a.builderlab.colmenis.com/api/goose/v1/auth/login",
-      "https://builderlab.colmenis.com:8443/api/goose/v1/auth/login",
-      "https://user@builderlab.colmenis.com/api/goose/v1/auth/login",
-      "https://builderlab.colmenis.com/api/goose/v1/auth/login#fragment",
+      "http://builderlab.colmenis.ai/api/goose/v1/auth/login",
+      "https://colmenis.ai/api/goose/v1/auth/login",
+      "https://sso.colmenis.ai/api/goose/v1/auth/login",
+      "https://evilbuilderlab.colmenis.ai/api/goose/v1/auth/login",
+      "https://builderlab.colmenis.ai.example.com/api/goose/v1/auth/login",
+      "https://builderlab.colmenis.ai/api/goose/v1/auth/me",
+      "https://builderlab.colmenis.ai/auth/native",
+      "https://a.builderlab.colmenis.ai/api/goose/v1/auth/login",
+      "https://builderlab.colmenis.ai:8443/api/goose/v1/auth/login",
+      "https://user@builderlab.colmenis.ai/api/goose/v1/auth/login",
+      "https://builderlab.colmenis.ai/api/goose/v1/auth/login#fragment",
       "https://app.builderlab.xyz/auth/native",
       "https://block.builderlab.xyz/api/goose/v1/auth/login",
     ]
     #if !DEBUG
-    refusedURLs.append("https://builderlab.dev.colmenis.com/api/goose/v1/auth/login")
+    refusedURLs.append("https://builderlab.dev.colmenis.ai/api/goose/v1/auth/login")
     refusedURLs.append("https://builderlab.colmenis.localhost/api/goose/v1/auth/login")
     #endif
     for refused in refusedURLs {

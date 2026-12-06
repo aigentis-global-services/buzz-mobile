@@ -23,7 +23,7 @@ import '../../helpers/hosted_communities_fixture.dart';
 /// Runs in every build. A public build also signs out of Builderlab:
 /// `--dart-define=BUZZ_DISTRIBUTION=public`
 /// `--dart-define=BUZZ_BUILDERLAB_URL=https://app.builderlab.xyz`
-/// `--dart-define=BUZZ_BUILDERLAB_RELAYS=relay.colmenis.com`
+/// `--dart-define=BUZZ_BUILDERLAB_RELAYS=relay.colmenis.ai`
 void main() {
   testWidgets(
     'Sign out removes every community but keeps each key on this device',

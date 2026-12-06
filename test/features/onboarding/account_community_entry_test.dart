@@ -117,7 +117,7 @@ void main() {
         fixture.rows = [
           {'community_url': 'wss://team.example:8443'},
           {'community_url': 'wss://team.example:9443'},
-          {'community_url': 'wss://unsupported.relay.colmenis.com:8443'},
+          {'community_url': 'wss://unsupported.relay.colmenis.ai:8443'},
           if (mixed) fixture.row('hosted'),
         ];
         await tester.pumpWidget(
@@ -141,7 +141,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('team.example:8443'), findsOneWidget);
         expect(find.text('team.example:9443'), findsOneWidget);
-        expect(find.text('unsupported.relay.colmenis.com:8443'), findsNothing);
+        expect(find.text('unsupported.relay.colmenis.ai:8443'), findsNothing);
         expect(find.text('hosted'), mixed ? findsOneWidget : findsNothing);
         expect(
           fixture.requests.where((p) => p.contains('nostr-identities')),
@@ -150,7 +150,7 @@ void main() {
         if (scenario == 'hosted-selection') {
           await tester.tap(find.text('hosted'));
           await tester.pumpAndSettle();
-          expect(fixture.admitted, ['hosted.relay.colmenis.com']);
+          expect(fixture.admitted, ['hosted.relay.colmenis.ai']);
           expect(
             fixture.requests.where((p) => p.endsWith('/current')),
             isNotEmpty,

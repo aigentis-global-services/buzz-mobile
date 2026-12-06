@@ -55,9 +55,9 @@ void main() {
           HostedEnvironment.origin.host == 'app.builderlabstaging.xyz';
       final matching = staging
           ? 'team.communities.public.builderlabstaging.xyz'
-          : 'team.relay.colmenis.com';
+          : 'team.relay.colmenis.ai';
       final opposite = staging
-          ? 'team.relay.colmenis.com'
+          ? 'team.relay.colmenis.ai'
           : 'team.communities.public.builderlabstaging.xyz';
       final keys = nostr.Keys('1'.padLeft(64, '0'));
       final account = _Account(keys.public);

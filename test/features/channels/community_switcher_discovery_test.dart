@@ -18,12 +18,12 @@ import '../../helpers/widget_helpers.dart';
 final _saved = Community(
   id: 'saved',
   name: 'Saved community',
-  relayUrl: 'wss://saved.relay.colmenis.com',
+  relayUrl: 'wss://saved.relay.colmenis.ai',
   addedAt: DateTime(2025),
 );
 const _discovered = AddCommunityDeepLink(
   name: 'Account community',
-  relayUrl: 'wss://other.relay.colmenis.com',
+  relayUrl: 'wss://other.relay.colmenis.ai',
 );
 
 class _SavedCommunities extends CommunityListNotifier {
@@ -131,7 +131,7 @@ void main() {
         } else {
           await tester.tap(find.text('Account community'));
           await tester.pumpAndSettle();
-          expect(fixture.admitted, ['other.relay.colmenis.com']);
+          expect(fixture.admitted, ['other.relay.colmenis.ai']);
         }
         expect(find.byKey(const Key('community-switcher-page')), findsNothing);
         expect(tester.takeException(), isNull);

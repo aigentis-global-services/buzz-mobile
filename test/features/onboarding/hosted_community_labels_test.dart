@@ -18,15 +18,15 @@ void main() {
     addTearDown(fixture.dispose);
 
     for (final (host, name, expected) in [
-      ('mobile.relay.colmenis.com', 'mobile.relay.colmenis.com', 'mobile'),
-      ('mobile.relay.colmenis.com', 'Mobile Team', 'Mobile Team'),
+      ('mobile.relay.colmenis.ai', 'mobile.relay.colmenis.ai', 'mobile'),
+      ('mobile.relay.colmenis.ai', 'Mobile Team', 'Mobile Team'),
       ('chat.example.com', 'chat.example.com', 'chat.example.com'),
       (
-        'mobile.relay.colmenis.com.example.com',
-        'mobile.relay.colmenis.com.example.com',
-        'mobile.relay.colmenis.com.example.com',
+        'mobile.relay.colmenis.ai.example.com',
+        'mobile.relay.colmenis.ai.example.com',
+        'mobile.relay.colmenis.ai.example.com',
       ),
-      ('relay.colmenis.com', 'relay.colmenis.com', 'relay.colmenis.com'),
+      ('relay.colmenis.ai', 'relay.colmenis.ai', 'relay.colmenis.ai'),
     ]) {
       final relay = 'wss://$host';
       fixture.flow.communities = [

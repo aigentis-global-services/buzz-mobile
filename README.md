@@ -14,13 +14,13 @@ Builderlab. Set all three or none:
 ```bash
 flutter run \
   --dart-define=BUZZ_DISTRIBUTION=internal \
-  --dart-define=BUZZ_BUILDERLAB_URL=https://builderlab.colmenis.com \
-  --dart-define=BUZZ_BUILDERLAB_RELAYS=relay.colmenis.com
+  --dart-define=BUZZ_BUILDERLAB_URL=https://builderlab.colmenis.ai \
+  --dart-define=BUZZ_BUILDERLAB_RELAYS=relay.colmenis.ai
 ```
 
 **Colmenis (aiGentis) builds.** Only the `internal` build is used. The defines
-live in `config/colmenis/{prod,dev,local}.json` (prod: `colmenis.com`, dev:
-`*.dev.colmenis.com`, local: `*.colmenis.localhost`, which needs `infra/local`
+live in `config/colmenis/{prod,dev,local}.json` (prod: `colmenis.ai`, dev:
+`*.dev.colmenis.ai`, local: `*.colmenis.localhost`, which needs `infra/local`
 running and the mkcert root trusted on the device or simulator):
 
 ```bash
@@ -40,8 +40,8 @@ The app id and sign-in callback scheme are `com.colmenis.buzz.mobile`
 - `BUZZ_BUILDERLAB_URL`: the build's Builderlab HTTPS origin. Sign-in opens
   only an exact allow-list, enforced natively on iOS
   (`ios/Runner/BuzzBrowserAuthBridge.swift`) and Android
-  (`BrowserAuthPlugin.kt`): `builderlab.colmenis.com` in every build, plus
-  `builderlab.dev.colmenis.com` and `builderlab.colmenis.localhost` in Debug
+  (`BrowserAuthPlugin.kt`): `builderlab.colmenis.ai` in every build, plus
+  `builderlab.dev.colmenis.ai` and `builderlab.colmenis.localhost` in Debug
   builds only. The native browser bridge refuses any other origin.
 - `BUZZ_BUILDERLAB_RELAYS`: comma-separated DNS domains whose relays use that
   Builderlab's session. Entries match the domain itself and its subdomains,

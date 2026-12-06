@@ -62,16 +62,16 @@ final class BuzzBrowserAuthBridge: NSObject, ASWebAuthenticationPresentationCont
   /// no tenant or subdomain wildcards. Release builds allow only the production
   /// host; the dev and local hosts are compiled in only for Debug builds.
   static let loginHosts: Set<String> = {
-    var hosts: Set<String> = ["builderlab.colmenis.com"]
+    var hosts: Set<String> = ["builderlab.colmenis.ai"]
     #if DEBUG
-    hosts.insert("builderlab.dev.colmenis.com")
+    hosts.insert("builderlab.dev.colmenis.ai")
     hosts.insert("builderlab.colmenis.localhost")
     #endif
     return hosts
   }()
 
   /// The organization BuilderLab's own CLI login only. The identity provider
-  /// (Keycloak, `sso.colmenis.com`) is reached by BuilderLab's redirect, never
+  /// (Keycloak, `sso.colmenis.ai`) is reached by BuilderLab's redirect, never
   /// opened directly by the app.
   static func allowsLogin(_ url: URL) -> Bool {
     guard url.scheme == "https", let host = url.host?.lowercased(),

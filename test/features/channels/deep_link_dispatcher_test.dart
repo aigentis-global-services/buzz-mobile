@@ -22,21 +22,21 @@ void main() {
     ) async {
       final BuzzDeepLink first = outcome == 'declined'
           ? const AddCommunityDeepLink(
-              relayUrl: 'wss://one.relay.colmenis.com',
+              relayUrl: 'wss://one.relay.colmenis.ai',
               name: 'One',
             )
           : const InviteDeepLink(
-              relayUrl: 'wss://one.relay.colmenis.com',
+              relayUrl: 'wss://one.relay.colmenis.ai',
               code: 'same',
             );
       final duplicate = outcome == 'declined'
           ? first
           : InviteDeepLink(
-              relayUrl: 'wss://one.relay.colmenis.com',
+              relayUrl: 'wss://one.relay.colmenis.ai',
               code: 'same',
             );
       const second = InviteDeepLink(
-        relayUrl: 'wss://two.relay.colmenis.com',
+        relayUrl: 'wss://two.relay.colmenis.ai',
         code: 'invite',
       );
       final pending = _QueuedPendingDeepLinkNotifier([

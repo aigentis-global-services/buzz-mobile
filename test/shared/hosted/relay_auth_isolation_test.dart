@@ -34,7 +34,7 @@ void main() {
     'a stalled organization issuer never delays a hosted relay',
     () async {
       final hostedRelay = RelayConfig(
-        baseUrl: 'https://team.relay.colmenis.com',
+        baseUrl: 'https://team.relay.colmenis.ai',
         nsec: keys.nsec,
       );
       final orgRelay = RelayConfig(

@@ -44,7 +44,7 @@ void main() {
   var current = true;
   var reads = 0;
   const link = AddCommunityDeepLink(
-    relayUrl: 'wss://joined.relay.colmenis.com',
+    relayUrl: 'wss://joined.relay.colmenis.ai',
     name: 'Joined',
   );
 
