@@ -15,7 +15,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final useAuth in [true, false]) {
     for (final host in [
-      'team.relay.colmenis.com',
+      'team.relay.colmenis.ai',
       'team.communities.public.builderlabstaging.xyz',
       'team.communities.public.builderlabstaging.xyz.',
     ]) {

@@ -76,7 +76,7 @@ void main() {
       skip:
           (requiresBuilderlab && HostedEnvironment.authDomains.isEmpty) ||
           (requiresAuthDomain &&
-              !HostedEnvironment.requiresAuth('one.relay.colmenis.com')),
+              !HostedEnvironment.requiresAuth('one.relay.colmenis.ai')),
     );
   }
 
@@ -111,7 +111,7 @@ void main() {
         }
         final newRelay = selfHosted
             ? 'wss://my-community.example'
-            : 'wss://one.relay.colmenis.com';
+            : 'wss://one.relay.colmenis.ai';
         final saved = await f.storage.loadAll();
         expect(saved.map((c) => c.relayUrl), [newRelay]);
         expect(await f.storage.loadActiveId(), saved.single.id);
@@ -343,7 +343,7 @@ void main() {
       } else if (entry == 'import community link') {
         expect(
           (await f.storage.loadAll()).single.relayUrl,
-          'wss://one.relay.colmenis.com',
+          'wss://one.relay.colmenis.ai',
         );
       }
     });
@@ -505,11 +505,11 @@ void main() {
   journey(
     'QR credentials preserve an existing hosted identity or enter an opt-out community',
     (tester, f) async {
-      if (HostedEnvironment.requiresAuth('paired.relay.colmenis.com')) {
+      if (HostedEnvironment.requiresAuth('paired.relay.colmenis.ai')) {
         await f.initialize();
         final original = Community.create(
           name: 'One',
-          relayUrl: 'https://one.relay.colmenis.com',
+          relayUrl: 'https://one.relay.colmenis.ai',
           pubkey: f.keys.public,
           nsec: f.keys.nsec,
         );
@@ -555,7 +555,7 @@ void main() {
             'type': 'payload',
             'payload_type': 'credentials',
             'payload': jsonEncode({
-              'relayUrl': 'https://paired.relay.colmenis.com',
+              'relayUrl': 'https://paired.relay.colmenis.ai',
               'nsec': transferred.nsec,
               'pubkey': transferred.public,
             }),
@@ -614,7 +614,7 @@ void main() {
         base64Url.encode(
           utf8.encode(
             jsonEncode({
-              'relayUrl': 'https://paired.relay.colmenis.com',
+              'relayUrl': 'https://paired.relay.colmenis.ai',
               'nsec': f.keys.nsec,
               'pubkey': f.keys.public,
             }),
@@ -727,7 +727,7 @@ void main() {
       await f.initialize();
       final community = Community.create(
         name: 'One',
-        relayUrl: 'wss://one.relay.colmenis.com',
+        relayUrl: 'wss://one.relay.colmenis.ai',
         pubkey: f.keys.public,
         nsec: f.keys.nsec,
       );
@@ -795,7 +795,7 @@ void main() {
       await f.initialize(signedIn: false);
       final community = Community.create(
         name: 'One',
-        relayUrl: 'wss://one.relay.colmenis.com',
+        relayUrl: 'wss://one.relay.colmenis.ai',
         pubkey: f.keys.public,
         nsec: f.keys.nsec,
       );
@@ -883,18 +883,18 @@ void main() {
       // refuses redirects, and renews an expired assertion without browser UI.
       final media = f.container.read(mediaHttpClientProvider);
       for (final origin in [
-        'https://one.relay.colmenis.com',
+        'https://one.relay.colmenis.ai',
         'https://outside.example',
       ]) {
         await media.get(Uri.parse('$origin/auth-transport'));
         final request = f.requests.last;
         expect(
           request.headers['Nostr-Federated-Identity'],
-          origin.contains('relay.colmenis.com')
+          origin.contains('relay.colmenis.ai')
               ? 'Bearer ${testAssertion('synthetic-assertion')}'
               : isNull,
         );
-        if (origin.contains('relay.colmenis.com')) {
+        if (origin.contains('relay.colmenis.ai')) {
           expect(request.followRedirects, isFalse);
         }
       }
@@ -1100,7 +1100,7 @@ void main() {
           http.Response(
             jsonEncode({
               'policy': {
-                'version': 'one.relay.colmenis.com',
+                'version': 'one.relay.colmenis.ai',
                 'age_attestation_required': true,
                 'terms_markdown': 'Be kind to this community.',
                 'privacy_markdown': 'Public privacy notice. ' * 5000,
@@ -1412,14 +1412,14 @@ void main() {
   });
 
   journey('a rejected paired key offers no other identity', (tester, f) async {
-    if (!HostedEnvironment.requiresAuth('paired.relay.colmenis.com')) return;
+    if (!HostedEnvironment.requiresAuth('paired.relay.colmenis.ai')) return;
     await f.initialize(localIdentity: false, cloudChoice: true);
     await f.mount(tester);
     f.rejectedBindings.add(f.keys.public);
     await f.flow.stagePairedCommunity(
       Community.create(
         name: 'Paired',
-        relayUrl: 'https://paired.relay.colmenis.com',
+        relayUrl: 'https://paired.relay.colmenis.ai',
         pubkey: f.keys.public,
         nsec: f.keys.nsec,
       ),
@@ -1528,7 +1528,7 @@ void main() {
         findsOneWidget,
       );
       final firstSaved = (await f.storage.loadAll()).firstWhere(
-        (c) => c.relayUrl == 'wss://one.relay.colmenis.com',
+        (c) => c.relayUrl == 'wss://one.relay.colmenis.ai',
       );
       Navigator.of(
         tester.element(find.byType(ProfileSetupPage, skipOffstage: false)),
@@ -1551,17 +1551,17 @@ void main() {
       );
       expect(
         saved
-            .singleWhere((c) => c.relayUrl == 'wss://one.relay.colmenis.com')
+            .singleWhere((c) => c.relayUrl == 'wss://one.relay.colmenis.ai')
             .id,
         firstSaved.id,
       );
       expect(await f.storage.loadActiveId(), firstSaved.id);
       expect(
-        f.probes.where((c) => c.relayUrl == 'wss://one.relay.colmenis.com'),
+        f.probes.where((c) => c.relayUrl == 'wss://one.relay.colmenis.ai'),
         hasLength(1),
       );
       expect(
-        f.probes.where((c) => c.relayUrl == 'wss://two.relay.colmenis.com'),
+        f.probes.where((c) => c.relayUrl == 'wss://two.relay.colmenis.ai'),
         isEmpty,
       );
       expect(find.byType(OnboardingAppEntry), findsNothing);
@@ -1618,10 +1618,10 @@ void main() {
         expect(communities, hasLength(1));
         expect(
           communities.map((c) => c.relayUrl),
-          equals(['wss://two.relay.colmenis.com']),
+          equals(['wss://two.relay.colmenis.ai']),
         );
         final saved = communities.singleWhere(
-          (c) => c.relayUrl == 'wss://two.relay.colmenis.com',
+          (c) => c.relayUrl == 'wss://two.relay.colmenis.ai',
         );
         expect(saved.nsec, f.keys.nsec);
         expect(saved.pubkey, f.keys.public);
@@ -1633,7 +1633,7 @@ void main() {
         expect(await f.storage.loadActiveId(), saved.id);
         expect(find.byType(OnboardingAppEntry), findsNothing);
         expect(f.probes.map((c) => c.relayUrl), [
-          'wss://two.relay.colmenis.com',
+          'wss://two.relay.colmenis.ai',
         ]);
         await f.tap(tester, 'Community home');
         await f.tap(tester, 'Find my communities');
@@ -1642,8 +1642,8 @@ void main() {
         await f.settle(tester);
         expect((await f.storage.loadAll()), hasLength(2));
         expect(f.probes.map((c) => c.relayUrl), [
-          'wss://two.relay.colmenis.com',
-          'wss://one.relay.colmenis.com',
+          'wss://two.relay.colmenis.ai',
+          'wss://one.relay.colmenis.ai',
         ]);
       },
     );
@@ -1755,10 +1755,7 @@ void main() {
       expect(find.text('Accept and join').hitTestable(), findsOneWidget);
       expect(f.browserStarts, 0);
       f.screeningPending = false;
-      expect(
-        f.sent('/api/join-policy').last.url.host,
-        'one.relay.colmenis.com',
-      );
+      expect(f.sent('/api/join-policy').last.url.host, 'one.relay.colmenis.ai');
       Navigator.of(
         tester.element(find.text('Accept and join')),
         rootNavigator: true,
@@ -1824,7 +1821,7 @@ void main() {
       await f.settle(tester);
       await f.tap(tester, 'Accept and join');
       final saved = (await f.storage.loadAll()).single;
-      expect(saved.relayUrl, 'wss://one.relay.colmenis.com');
+      expect(saved.relayUrl, 'wss://one.relay.colmenis.ai');
       expect(saved.pubkey, f.keys.public);
       expect(await f.storage.loadActiveId(), saved.id);
       expect(find.text('Community home').hitTestable(), findsOneWidget);
@@ -1854,7 +1851,7 @@ void main() {
       await f.tap(tester, 'Continue');
       await f.tap(tester, 'Skip');
       final saved = (await f.storage.loadAll()).single;
-      expect(saved.relayUrl, 'wss://new-home.relay.colmenis.com');
+      expect(saved.relayUrl, 'wss://new-home.relay.colmenis.ai');
       expect(saved.nsec, f.keys.nsec);
       expect(await f.storage.loadActiveId(), saved.id);
       expect(f.sent('/v1/buzz/communities'), hasLength(2));
@@ -1957,19 +1954,16 @@ void main() {
       await f.settle(tester);
       await f.tap(tester, 'Accept and join');
       final saved = (await f.storage.loadAll()).single;
-      expect(saved.relayUrl, 'wss://two.relay.colmenis.com');
+      expect(saved.relayUrl, 'wss://two.relay.colmenis.ai');
       expect(saved.starterSetupIncomplete, isFalse);
       expect(f.sent('/claim'), hasLength(1));
-      expect(f.sent('/claim').single.url.host, 'two.relay.colmenis.com');
+      expect(f.sent('/claim').single.url.host, 'two.relay.colmenis.ai');
       expect(f.sent('/accept-policy'), hasLength(1));
-      expect(
-        f.sent('/accept-policy').single.url.host,
-        'two.relay.colmenis.com',
-      );
+      expect(f.sent('/accept-policy').single.url.host, 'two.relay.colmenis.ai');
       // The remote add was accepted but its acknowledgement was lost. The
       // saved community and pending intent survive; retry never reclaims it.
       expect(find.text('Try again').hitTestable(), findsOneWidget);
-      expect(f.knownSaved, {'wss://two.relay.colmenis.com'});
+      expect(f.knownSaved, {'wss://two.relay.colmenis.ai'});
       await f.restart(tester);
       await f.tap(tester, 'Start login again');
       expect((await f.storage.loadAll()).single.id, saved.id);

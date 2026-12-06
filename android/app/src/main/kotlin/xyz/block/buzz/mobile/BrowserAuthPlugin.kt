@@ -14,9 +14,9 @@ import io.flutter.plugin.common.MethodChannel
  */
 internal object BrowserAuthHosts {
     private const val LOGIN_PATH = "/api/goose/v1/auth/login"
-    private val productionHosts = setOf("builderlab.colmenis.com")
+    private val productionHosts = setOf("builderlab.colmenis.ai")
     private val nonProductionHosts =
-        setOf("builderlab.dev.colmenis.com", "builderlab.colmenis.localhost")
+        setOf("builderlab.dev.colmenis.ai", "builderlab.colmenis.localhost")
 
     fun allowsLogin(raw: String, nonProduction: Boolean): Boolean {
         val uri = runCatching { java.net.URI(raw) }.getOrNull() ?: return false

@@ -19,7 +19,7 @@ void main() {
       },
     );
     await first.start({
-      'relay': 'wss://example.relay.colmenis.com',
+      'relay': 'wss://example.relay.colmenis.ai',
       'code': 'invite',
     });
     await first.dispose();
@@ -94,7 +94,7 @@ void main() {
       final failures = <BrowserAuthFailure>[];
       auth.codes.listen(codes.add);
       auth.failures.listen(failures.add);
-      await auth.start({'relay': 'wss://example.relay.colmenis.com'});
+      await auth.start({'relay': 'wss://example.relay.colmenis.ai'});
       final state = login.queryParameters['state']!;
       for (final invalid in [
         '${BrowserAuth.callback}?code=x',
@@ -132,7 +132,7 @@ void main() {
     );
     final codes = <BrowserAuthCode>[];
     auth.codes.listen(codes.add);
-    await auth.start({'relay': 'wss://example.relay.colmenis.com'});
+    await auth.start({'relay': 'wss://example.relay.colmenis.ai'});
     now = now.add(const Duration(minutes: 11));
     await auth.receive(
       Uri.parse(

@@ -315,10 +315,10 @@ void main() {
       opening.complete();
       await tester.pumpAndSettle();
       expect(fixture.admitted, [
-        'two.relay.colmenis.com',
-        'one.relay.colmenis.com',
+        'two.relay.colmenis.ai',
+        'one.relay.colmenis.ai',
       ]);
-      expect(fixture.openedCommunity, 'wss://two.relay.colmenis.com');
+      expect(fixture.openedCommunity, 'wss://two.relay.colmenis.ai');
       expect(find.text('Home content').hitTestable(), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();

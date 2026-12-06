@@ -78,7 +78,7 @@ class BrowserAuthPluginTest {
     private class Messenger : BinaryMessenger {
         var handler: BinaryMessenger.BinaryMessageHandler? = null
         fun start(state: String) = call("start", mapOf(
-            "url" to "https://builderlab.colmenis.com/api/goose/v1/auth/login?state=$state",
+            "url" to "https://builderlab.colmenis.ai/api/goose/v1/auth/login?state=$state",
         ))
         fun call(method: String, arguments: Any?): Reply {
             val reply = Reply()

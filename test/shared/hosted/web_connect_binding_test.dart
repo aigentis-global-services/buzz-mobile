@@ -63,7 +63,7 @@ void main() {
     expect(
       parseBuzzDeepLink(
         Uri.parse(
-          'buzz://add-community?relay=wss%3A%2F%2Fexample.relay.colmenis.com&name=Example',
+          'buzz://add-community?relay=wss%3A%2F%2Fexample.relay.colmenis.ai&name=Example',
         ),
       ),
       isA<AddCommunityDeepLink>(),
