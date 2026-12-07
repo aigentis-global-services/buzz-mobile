@@ -380,9 +380,7 @@ class _PairingWelcomeView extends HookWidget {
                                     : null,
                                 child: OnboardingWordmark(
                                   key: const Key('pairing-buzz-wordmark'),
-                                  color: context._onboardingIsDark
-                                      ? context._onboardingInk
-                                      : null,
+                                  dark: context._onboardingIsDark,
                                 ),
                               ),
                             ),

@@ -422,8 +422,8 @@ void main() {
               .widget<OnboardingWordmark>(
                 find.byKey(const Key('pairing-buzz-wordmark')),
               )
-              .color,
-          const Color(0xFFE6EDF0),
+              .dark,
+          isTrue,
         );
         expect(
           tester.widget<TextField>(find.byType(TextField)).style!.color,
@@ -453,8 +453,8 @@ void main() {
               .widget<OnboardingWordmark>(
                 find.byKey(const Key('pairing-buzz-wordmark')),
               )
-              .color,
-          isNull,
+              .dark,
+          isFalse,
         );
         expect(find.text('pairing-code-draft'), findsOneWidget);
         expect(tester.takeException(), isNull);

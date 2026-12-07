@@ -1,105 +1,59 @@
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-
 import 'package:buzz/features/pairing/pairing_page/onboarding_wordmark.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets(
-    'animates texture, pauses in background, and respects reduced motion',
-    (tester) async {
-      Future<void> show({
-        bool reduceMotion = false,
-        bool visible = true,
-      }) async {
-        await tester.pumpWidget(
-          MaterialApp(
-            home: MediaQuery(
-              data: MediaQueryData(disableAnimations: reduceMotion),
-              child: TickerMode(
-                enabled: visible,
-                child: const Center(
-                  child: SizedBox(
-                    width: 320,
-                    height: 320 * 326 / 777,
-                    child: RepaintBoundary(
-                      key: Key('capture'),
-                      child: OnboardingWordmark(),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+  Future<Image> showWordmark(WidgetTester tester, {required bool dark}) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 320,
+            height: 320 * 326 / 777,
+            child: OnboardingWordmark(dark: dark),
           ),
-        );
-      }
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return tester.widget<Image>(find.byType(Image));
+  }
 
-      await show();
-      final texture = find.byKey(const Key('pairing-buzz-animated-texture'));
-      for (
-        var attempt = 0;
-        attempt < 100 && texture.evaluate().isEmpty;
-        attempt++
-      ) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await tester.pump();
-      }
-      expect(
-        texture,
-        findsOneWidget,
-        reason: 'Exercise the real compiled shader',
-      );
-      expect(find.bySemanticsLabel('Colmenis'), findsOneWidget);
+  String assetName(Image image) => (image.image as AssetImage).assetName;
 
-      Future<Uint8List> pixels() async {
-        return (await tester.runAsync(() async {
-          final boundary = tester.renderObject<RenderRepaintBoundary>(
-            find.byKey(const Key('capture')),
-          );
-          final image = await boundary.toImage();
-          try {
-            final data = await image.toByteData(
-              format: ui.ImageByteFormat.rawRgba,
-            );
-            return Uint8List.fromList(data!.buffer.asUint8List());
-          } finally {
-            image.dispose();
-          }
-        }))!;
-      }
+  testWidgets('shows the color lockup unaltered on light backgrounds', (
+    tester,
+  ) async {
+    final image = await showWordmark(tester, dark: false);
 
-      final first = await pixels();
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(await pixels(), isNot(orderedEquals(first)));
+    expect(assetName(image), 'assets/images/buzz-wordmark.png');
+    expect(image.color, isNull);
+    expect(image.colorBlendMode, isNull);
+    expect(find.bySemanticsLabel('Colmenis'), findsOneWidget);
+  });
 
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      await tester.pump();
-      final paused = await pixels();
-      await tester.pump(const Duration(milliseconds: 150));
-      expect(await pixels(), orderedEquals(paused));
-      expect(tester.binding.hasScheduledFrame, isFalse);
+  testWidgets('shows the reversed lockup unaltered on dark backgrounds', (
+    tester,
+  ) async {
+    final image = await showWordmark(tester, dark: true);
 
-      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(await pixels(), isNot(orderedEquals(paused)));
+    expect(assetName(image), 'assets/images/colmenis-wordmark-reversed.png');
+    expect(image.color, isNull);
+    expect(image.colorBlendMode, isNull);
+  });
 
-      await show(reduceMotion: true);
-      await tester.pumpAndSettle();
-      expect(texture, findsNothing);
-      expect(find.byType(Image), findsOneWidget);
-      expect(tester.binding.hasScheduledFrame, isFalse);
+  testWidgets('draws no effect and schedules no animation frames', (
+    tester,
+  ) async {
+    await showWordmark(tester, dark: false);
 
-      await show(visible: false);
-      await tester.pumpAndSettle();
-      expect(texture, findsNothing);
-      expect(tester.binding.hasScheduledFrame, isFalse);
-      await tester.pumpWidget(const SizedBox());
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(
+      find.descendant(
+        of: find.byType(OnboardingWordmark),
+        matching: find.byType(CustomPaint),
+      ),
+      findsNothing,
+    );
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
 }
