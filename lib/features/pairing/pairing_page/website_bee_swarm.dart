@@ -57,8 +57,8 @@ class _WebsiteBeeSwarm extends HookWidget {
                 height: 31,
                 colorFilter: ColorFilter.mode(
                   index.isOdd
-                      ? const Color(0xFFD7E7F5)
-                      : const Color(0xFF231E1E),
+                      ? const Color(0xFFDDA04A)
+                      : const Color(0xFF0A2431),
                   BlendMode.srcIn,
                 ),
               ),
