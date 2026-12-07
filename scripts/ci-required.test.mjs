@@ -143,3 +143,27 @@ test("ci.yml wires the gate to every lane and keeps the Swift job names", () => 
     /run: node scripts\/ci-required\.mjs MOBILE MOBILE_SWIFT$/m,
   );
 });
+
+test("simulator UI scripts run only on manual dispatch, outside the gate", () => {
+  const workflow = readFileSync(
+    new URL("../.github/workflows/ci.yml", import.meta.url),
+    "utf8",
+  );
+  const simulator = workflow.match(/^ {2}simulator_ui:\n([\s\S]*?)(?=^ {2}\w)/m)?.[1];
+  assert.ok(simulator, "simulator_ui job must exist");
+  assert.match(simulator, /^ {4}if: github\.event_name == 'workflow_dispatch'$/m);
+  assert.doesNotMatch(simulator, /Mobile Swift/);
+  const swift = workflow.match(/^ {2}mobile-swift:\n([\s\S]*?)(?=^ {2}\w)/m)?.[1];
+  assert.ok(swift, "mobile-swift job must exist");
+  for (const script of [
+    "test-mobile-pagination-accessibility.sh",
+    "test-mobile-carousel.sh",
+    "test-mobile-member-picker.sh",
+  ]) {
+    assert.ok(simulator.includes(script), script);
+    assert.ok(!swift.includes(script), script);
+  }
+  assert.match(swift, /swift test --package-path ios\/BuzzPushKit/);
+  assert.match(swift, /-only-testing:RunnerTests/);
+  assert.doesNotMatch(workflow, /needs: \[[^\]]*simulator_ui/);
+});
