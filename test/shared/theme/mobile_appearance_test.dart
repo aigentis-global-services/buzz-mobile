@@ -16,6 +16,26 @@ void main() {
     expect(dark.colorScheme.outline, const Color(0xFF1A1A1A));
   });
 
+  test('brand roles use the Colmenis palette', () {
+    final light = mobileAppearanceTheme(Brightness.light, 'neutral');
+    final dark = mobileAppearanceTheme(Brightness.dark, 'neutral');
+    expect(colmenisNavy, const Color(0xFF0A2431));
+    expect(colmenisHoney, const Color(0xFFDDA04A));
+    expect(colmenisWhite, const Color(0xFFFFFFFF));
+    // Navy is the brand ink in light mode; white carries it in dark mode.
+    expect(light.colorScheme.primary, colmenisNavy);
+    expect(light.colorScheme.onPrimary, colmenisWhite);
+    expect(dark.colorScheme.primary, colmenisWhite);
+    expect(dark.colorScheme.onPrimary, const Color(0xFF000000));
+    // Honey is the brand accent. Dark mode also uses it for links (9.6:1 on
+    // black); light mode keeps its blue link role because Honey on white is
+    // only 2.3:1.
+    expect(light.extension<AppColors>()!.accent, colmenisHoney);
+    expect(dark.extension<AppColors>()!.accent, colmenisHoney);
+    expect(dark.colorScheme.tertiary, colmenisHoney);
+    expect(light.colorScheme.tertiary, const Color(0xFF0B5FA8));
+  });
+
   for (final brightness in Brightness.values) {
     test('chat colors do not recolor controls in $brightness', () {
       final base = mobileAppearanceTheme(brightness, 'neutral');

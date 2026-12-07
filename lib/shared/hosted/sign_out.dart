@@ -27,7 +27,7 @@ Future<void> confirmSignOut(BuildContext context, WidgetRef ref) async {
       context: context,
       title: 'Sign out?',
       message:
-          'You’ll need to sign in again to use Buzz on this device. '
+          'You’ll need to sign in again to use Colmenis on this device. '
           'Your identities stay saved on this device.',
       confirmLabel: 'Sign out',
     );

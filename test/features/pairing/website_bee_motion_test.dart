@@ -1,5 +1,6 @@
 import 'package:buzz/features/pairing/pairing_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/widget_helpers.dart';
@@ -94,7 +95,7 @@ void main() {
       final still = beePosition();
       await tester.pump(const Duration(seconds: 1));
       expect(beePosition(), still);
-      expect(find.bySemanticsLabel('Buzz'), findsOneWidget);
+      expect(find.bySemanticsLabel('Colmenis'), findsOneWidget);
       expect(find.bySemanticsLabel('Animated bee'), findsNothing);
 
       reducedMotion.value = false;
@@ -118,4 +119,43 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
+
+  testWidgets('welcome bees alternate the Colmenis navy and honey tints', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      WidgetHelpers.testable(
+        child: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: PairingPage(connectionLanding: true, onCommunityLink: () {}),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final tints = tester
+        .widgetList<SvgPicture>(
+          find.descendant(
+            of: find.byKey(const Key('welcome-bee-flight-area')),
+            matching: find.byType(SvgPicture),
+          ),
+        )
+        .map((bee) => bee.colorFilter)
+        .toList();
+    expect(tints, hasLength(12));
+    for (var index = 0; index < tints.length; index++) {
+      expect(
+        tints[index],
+        ColorFilter.mode(
+          index.isOdd ? const Color(0xFFDDA04A) : const Color(0xFF0A2431),
+          BlendMode.srcIn,
+        ),
+      );
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 }

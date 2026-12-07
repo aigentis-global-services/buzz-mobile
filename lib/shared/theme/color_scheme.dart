@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 
+/// Colmenis brand palette (A1 v3.1 brand kit).
+const colmenisNavy = Color(0xFF0A2431);
+const colmenisHoney = Color(0xFFDDA04A);
+const colmenisWhite = Color(0xFFFFFFFF);
+
 // Buzz desktop design-system tokens: neutral surfaces/text and Radix status roles.
 // Source: buzz-app/src/shared/design-system/styles/tokens.css.
 const lightColorScheme = ColorScheme(
   brightness: Brightness.light,
-  primary: Color(0xFF262626),
-  onPrimary: Color(0xFFFFFFFF),
+  primary: colmenisNavy,
+  onPrimary: colmenisWhite,
   primaryContainer: Color(0xFFF0F0F0),
   onPrimaryContainer: Color(0xFF0A0A0A),
   secondary: Color(0xFF646464),
@@ -40,7 +45,7 @@ const lightColorScheme = ColorScheme(
 
 const darkColorScheme = ColorScheme(
   brightness: Brightness.dark,
-  primary: Color(0xFFFFFFFF),
+  primary: colmenisWhite,
   onPrimary: Color(0xFF000000),
   primaryContainer: Color(0xFF282828),
   onPrimaryContainer: Color(0xFFFFFFFF),
@@ -48,7 +53,7 @@ const darkColorScheme = ColorScheme(
   onSecondary: Color(0xFF000000),
   secondaryContainer: Color(0xFF282828),
   onSecondaryContainer: Color(0xFFFFFFFF),
-  tertiary: Color(0xFF83C4FF),
+  tertiary: colmenisHoney,
   onTertiary: Color(0xFF000000),
   tertiaryContainer: Color(0xFF0D2847),
   onTertiaryContainer: Color(0xFFC2E6FF),
