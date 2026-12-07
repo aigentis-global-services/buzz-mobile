@@ -1026,7 +1026,8 @@ class HostedFlow extends ChangeNotifier {
     HostedInviteFailure.invalid => HostedFlowProblem.inviteInvalid,
     HostedInviteFailure.restricted => HostedFlowProblem.inviteRestricted,
     HostedInviteFailure.ownerMismatch => HostedFlowProblem.inviteOwnerMismatch,
-    AccountFailure.denied => HostedFlowProblem.denied,
+    AccountFailure.denied ||
+    AccountFailure.stepUpRequired => HostedFlowProblem.denied,
     AccountFailure.accountSetupRequired =>
       HostedFlowProblem.accountSetupRequired,
     AccountFailure.rejected ||

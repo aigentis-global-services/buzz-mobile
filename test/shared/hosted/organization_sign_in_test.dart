@@ -118,6 +118,127 @@ void main() {
     signIn.dispose();
   });
 
+  group('recovery step-up', () {
+    late List<Uri> logins;
+    late List<String> credentials;
+    late String exchangedSubject;
+
+    OrganizationSignIn signedInMember() {
+      logins = [];
+      credentials = [];
+      exchangedSubject = 'member';
+      var issued = 0;
+      return OrganizationSignIn(
+        account: BuilderlabAccountClient(
+          accountOrigin: organization,
+          httpClient: MockClient((request) async {
+            if (request.url.path.endsWith('/exchange')) {
+              return http.Response(
+                jsonEncode({
+                  'session_credential': 'org-${issued++}-$exchangedSubject',
+                  'expires_at': expiry.toIso8601String(),
+                }),
+                200,
+              );
+            }
+            final credential = request.headers['X-BB-Session-Credential']!;
+            credentials.add(credential);
+            return http.Response(
+              jsonEncode({
+                'subject': credential.split('-').last,
+                'expires_at': expiry.toIso8601String(),
+              }),
+              200,
+            );
+          }),
+        ),
+        browser: BrowserAuth(
+          origin: organization,
+          openBrowser: (uri) async {
+            logins.add(uri);
+            return null;
+          },
+        ),
+        reconnect: () async {},
+      );
+    }
+
+    Future<OrganizationSignIn> signedIn() async {
+      final signIn = signedInMember();
+      await signIn.initialize();
+      await signIn.signIn();
+      await signIn.browser.receive(callback(logins.last, 'org-code'));
+      await pumpEventQueue();
+      expect(signIn.status, OrganizationSessionStatus.signedIn);
+      return signIn;
+    }
+
+    test('signs in afresh for recovery and keeps the session', () async {
+      final signIn = await signedIn();
+      final stepUp = signIn.stepUpForRecovery();
+      await pumpEventQueue();
+      expect(signIn.status, OrganizationSessionStatus.signingIn);
+      expect(logins.last.queryParameters['purpose'], 'nsec_recovery');
+      // The member's session is not cleared before the step-up completes.
+      expect(signIn.account.account?.subject, 'member');
+      await signIn.browser.receive(callback(logins.last, 'step-up-code'));
+      expect(await stepUp, isTrue);
+      expect(signIn.status, OrganizationSessionStatus.signedIn);
+      expect(signIn.failure, isNull);
+      // Later requests carry the stepped-up session.
+      expect(credentials.last, 'org-1-member');
+      signIn.dispose();
+    });
+
+    test('a cancelled step-up reports false without a failure', () async {
+      final signIn = await signedIn();
+      final stepUp = signIn.stepUpForRecovery();
+      await pumpEventQueue();
+      await signIn.cancel();
+      expect(await stepUp, isFalse);
+      expect(signIn.failure, isNull);
+      expect(signIn.status, OrganizationSessionStatus.signedIn);
+      signIn.dispose();
+    });
+
+    test('a step-up as another account is refused', () async {
+      final signIn = await signedIn();
+      final stepUp = signIn.stepUpForRecovery();
+      await pumpEventQueue();
+      exchangedSubject = 'intruder';
+      await signIn.browser.receive(callback(logins.last, 'step-up-code'));
+      expect(await stepUp, isFalse);
+      expect(signIn.failure, AccountFailure.differentAccount);
+      expect(signIn.account.account?.subject, 'member');
+      signIn.dispose();
+    });
+
+    test('a failed browser step-up reports false', () async {
+      final signIn = await signedIn();
+      final stepUp = signIn.stepUpForRecovery();
+      await pumpEventQueue();
+      await signIn.browser.receive(
+        Uri.parse(BrowserAuth.callback).replace(
+          queryParameters: {
+            'state': logins.last.queryParameters['state']!,
+            'error': 'server_error',
+          },
+        ),
+      );
+      expect(await stepUp, isFalse);
+      expect(signIn.failure, BrowserAuthFailure.restartLogin);
+      signIn.dispose();
+    });
+
+    test('needs a signed-in member', () async {
+      final signIn = signedInMember();
+      await signIn.initialize();
+      expect(await signIn.stepUpForRecovery(), isFalse);
+      expect(logins, isEmpty);
+      signIn.dispose();
+    });
+  });
+
   test('a second tap while the session clears starts no attempt', () async {
     await const FlutterSecureStorage().write(
       key: orgSessionKey,

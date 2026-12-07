@@ -34,6 +34,11 @@ enum AccountFailure {
   /// The server definitively refused this request (400/404/409/422); sending
   /// it again unchanged cannot succeed.
   rejected,
+
+  /// Backup recovery needs a fresh sign-in started with
+  /// `purpose=nsec_recovery` (403 `step_up_required`). The session itself
+  /// stays valid.
+  stepUpRequired,
 }
 
 class BuilderlabAccount {
@@ -645,7 +650,11 @@ class BuilderlabAccountClient {
         );
       }
       if (response.statusCode == 401) throw AccountFailure.signedOut;
-      if (response.statusCode == 403) throw AccountFailure.denied;
+      if (response.statusCode == 403) {
+        throw _refusalCode(response) == 'step_up_required'
+            ? AccountFailure.stepUpRequired
+            : AccountFailure.denied;
+      }
       if (const {400, 404, 409, 422}.contains(response.statusCode)) {
         lastRejectedRequest = (path: path, status: response.statusCode);
         throw AccountFailure.rejected;
@@ -662,6 +671,19 @@ class BuilderlabAccountClient {
       throw AccountFailure.invalidResponse;
     } catch (_) {
       throw AccountFailure.unavailable;
+    }
+  }
+
+  /// A 403 body's `error.code`, or null when it has none. Never logged: only
+  /// the stable code is compared.
+  static String? _refusalCode(http.Response response) {
+    try {
+      final value = jsonDecode(utf8.decode(response.bodyBytes));
+      final error = value is Map ? value['error'] : null;
+      final code = error is Map ? error['code'] : null;
+      return code is String ? code : null;
+    } catch (_) {
+      return null;
     }
   }
 
