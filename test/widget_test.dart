@@ -100,7 +100,11 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.bySemanticsLabel('Buzz'), findsOneWidget);
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp).first).title,
+      'Colmenis',
+    );
+    expect(find.bySemanticsLabel('Colmenis'), findsOneWidget);
     expect(find.text('Sign in with email').hitTestable(), findsNothing);
     expect(
       find.text('or sign in with email'),

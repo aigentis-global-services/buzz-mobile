@@ -95,7 +95,7 @@ class VoiceNoteComposerRecorder extends HookConsumerWidget {
         }
       } catch (_) {
         if (context.mounted) {
-          error.value = 'Buzz could not finish the voice note.';
+          error.value = 'Colmenis could not finish the voice note.';
           isStopping.value = false;
         }
       }
@@ -129,7 +129,7 @@ class VoiceNoteComposerRecorder extends HookConsumerWidget {
         } catch (_) {
           if (active) {
             error.value =
-                'Buzz could not start recording. Check microphone access.';
+                'Colmenis could not start recording. Check microphone access.';
           }
         }
       }());

@@ -122,6 +122,34 @@ void main() {
     expect(items[1], isA<MetadataItem>());
     expect((items[1] as MetadataItem).sections, hasLength(2));
   });
+
+  test('titles an event prompt without a kind as a Colmenis event', () {
+    final items = buildTranscript([
+      ObserverFrame(
+        seq: 1,
+        timestamp: _timestamp(1),
+        kind: 'acp_write',
+        turnId: 'turn-1',
+        payload: {
+          'method': 'session/prompt',
+          'params': {
+            'prompt': [
+              {
+                'content':
+                    '[Buzz event]\n'
+                    'Content: hello\n\n'
+                    '[Channel]\n'
+                    '#activity-test-channel',
+              },
+            ],
+          },
+        },
+      ),
+    ]);
+
+    final message = items.whereType<MessageItem>().single;
+    expect(message.title, 'Colmenis event');
+  });
 }
 
 ObserverFrame _updateFrame({

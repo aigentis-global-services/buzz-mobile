@@ -205,178 +205,179 @@ void main() {
       }, f.client),
     );
   }, skip: HostedEnvironment.authDomains.isEmpty);
-  journey(
-    'web binding keeps an explicit identity choice without backup support',
-    (tester, f) async {
-      await f.initialize(localIdentity: false);
-      f.bound = null;
-      await f.mount(tester);
+  journey('web binding keeps an explicit identity choice without backup support', (
+    tester,
+    f,
+  ) async {
+    await f.initialize(localIdentity: false);
+    f.bound = null;
+    await f.mount(tester);
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('buzz/hosted_hpke'),
+      (_) async => false,
+    );
+    final nativeChannels = <MethodChannel>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform_views,
+      (call) async {
+        if (call.method == 'create') {
+          final id = (call.arguments as Map)['id'];
+          final channel = MethodChannel('buzz/ios_navigation_bar/$id');
+          nativeChannels.add(channel);
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            channel,
+            (_) async => null,
+          );
+        }
+        return null;
+      },
+    );
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/url_launcher'),
+      (_) async => true,
+    );
+    void openBindLink() {
+      f.container
+          .read(pendingDeepLinkProvider.notifier)
+          .open(
+            Uri(
+              scheme: 'buzz',
+              host: 'nostr-bind',
+              queryParameters: {
+                'challenge_id': '12345678-1234-1234-1234-123456789012',
+                'nonce': 'a' * 43,
+                'verification_code': '123456',
+                'audience': 'buzz:nostr-identity',
+                'action': 'bind_nostr_identity',
+                'protocol': 'buzz-nostr-identity',
+                'version': '1',
+                'origin': HostedEnvironment.origin.toString(),
+                'expires_at': '2099-01-01T00:00:00Z',
+                'return': 'browser_fragment_v1',
+                'callback_url': HostedEnvironment.origin
+                    .resolve('/buzz')
+                    .toString(),
+              },
+            ),
+          );
+    }
+
+    try {
+      openBindLink();
+      await f.settle(tester);
+      expect(
+        find.text('Create my Colmenis identity').hitTestable(),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Import existing identity').hitTestable(),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Create a new Colmenis identity, or import the identity you already use.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining(RegExp(r'\bBuzz\b')), findsNothing);
+      expect(await f.store.read(), isNull);
+      expect(f.bound, isNull);
+      expect(f.sent('/verify'), isEmpty);
+      await f.tap(tester, 'Import existing identity');
+      await tester.enterText(
+        find.byType(TextField).hitTestable(),
+        f.secondKeys.nsec,
+      );
+      await f.tap(tester, 'Preview identity');
+      await f.tap(tester, 'Import this identity');
+      expect(find.text('Link your identity?'), findsOneWidget);
+      expect(find.textContaining('No backup is uploaded'), findsOneWidget);
+      expect(find.text('Receiving account: owner@example.com'), findsOneWidget);
+      expect(await f.store.read(), isNull);
+      expect(f.sent('/verify'), isEmpty);
+      expect(f.sent('/enrollment'), isEmpty);
+      expect(f.sent('/nsec-backups'), isEmpty);
+      await f.tap(tester, 'Cancel setup');
+      expect(await f.store.read(), isNull);
+      expect(f.sent('/verify'), isEmpty);
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      openBindLink();
+      await f.settle(tester);
+      await f.tap(tester, 'Create my Colmenis identity');
+      expect(f.flow.problem, HostedFlowProblem.unsupportedPlatform);
+      expect(await f.store.read(), isNull);
+      expect(f.bound, isNull);
+      // Once the OS supports sealing, creation still requires an explicit tap.
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('buzz/hosted_hpke'),
-        (_) async => false,
+        (_) async => true,
       );
-      final nativeChannels = <MethodChannel>[];
+      await f.flow.retry();
+      await f.settle(tester);
+      expect(await f.store.read(), isNull);
+      await f.tap(tester, 'Create my Colmenis identity');
+      final saved = (await f.store.read())!;
+      expect(f.bound, saved.pubkey);
+      expect(
+        saved.backup,
+        isNull,
+      ); // Web binding has never promised mobile backup.
+      expect(f.flow.stage, HostedFlowStage.browserReturned);
+
+      // A returning account may already have a saved key from an interrupted
+      // setup. No adoption occurs, so the bind-only gate must ask for consent.
+      await f.flow.signOutAccount();
+      f.subject = 'returning-owner';
+      f.bound = null;
+      await f.store.create(f.secondKeys.nsec);
+      await f.flow.account.exchange(code: 'synthetic-code', verifier: 'v' * 43);
+      debugDefaultTargetPlatformOverride = null;
+      await f.restart(tester);
+      f.requests.clear();
+      openBindLink();
+      await f.settle(tester);
+      expect(find.text('Link your identity?'), findsOneWidget);
+      expect(find.textContaining('No backup is uploaded'), findsOneWidget);
+      expect(find.text(fullNpub(f.secondKeys.public)!), findsOneWidget);
+      expect((await f.store.read())!.backup, isNull);
+      expect(f.bound, isNull);
+      expect(f.sent('/verify'), isEmpty);
+      await f.tap(tester, 'Cancel setup');
+      expect((await f.store.read())!.pubkey, f.secondKeys.public);
+      expect(f.bound, isNull);
+      expect(f.sent('/verify'), isEmpty);
+
+      // Cancellation and restart retain the key, but never retain approval.
+      await f.restart(tester);
+      openBindLink();
+      await f.settle(tester);
+      expect(find.text('Link your identity?'), findsOneWidget);
+      expect(f.sent('/verify'), isEmpty);
+      await f.tap(tester, 'Link and continue');
+      expect(f.bound, f.secondKeys.public);
+      expect(f.sent('/verify'), hasLength(1));
+      expect(f.sent('/enrollment'), isEmpty);
+      expect(f.sent('/nsec-backups'), isEmpty);
+      expect((await f.store.read())!.backup, isNull);
+      expect(f.flow.stage, HostedFlowStage.browserReturned);
+    } finally {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      debugDefaultTargetPlatformOverride = null;
+      for (final channel in nativeChannels) {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          channel,
+          null,
+        );
+      }
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         SystemChannels.platform_views,
-        (call) async {
-          if (call.method == 'create') {
-            final id = (call.arguments as Map)['id'];
-            final channel = MethodChannel('buzz/ios_navigation_bar/$id');
-            nativeChannels.add(channel);
-            tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-              channel,
-              (_) async => null,
-            );
-          }
-          return null;
-        },
+        null,
       );
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         const MethodChannel('plugins.flutter.io/url_launcher'),
-        (_) async => true,
+        null,
       );
-      void openBindLink() {
-        f.container
-            .read(pendingDeepLinkProvider.notifier)
-            .open(
-              Uri(
-                scheme: 'buzz',
-                host: 'nostr-bind',
-                queryParameters: {
-                  'challenge_id': '12345678-1234-1234-1234-123456789012',
-                  'nonce': 'a' * 43,
-                  'verification_code': '123456',
-                  'audience': 'buzz:nostr-identity',
-                  'action': 'bind_nostr_identity',
-                  'protocol': 'buzz-nostr-identity',
-                  'version': '1',
-                  'origin': HostedEnvironment.origin.toString(),
-                  'expires_at': '2099-01-01T00:00:00Z',
-                  'return': 'browser_fragment_v1',
-                  'callback_url': HostedEnvironment.origin
-                      .resolve('/buzz')
-                      .toString(),
-                },
-              ),
-            );
-      }
-
-      try {
-        openBindLink();
-        await f.settle(tester);
-        expect(
-          find.text('Create my Buzz identity').hitTestable(),
-          findsOneWidget,
-        );
-        expect(
-          find.text('Import existing identity').hitTestable(),
-          findsOneWidget,
-        );
-        expect(await f.store.read(), isNull);
-        expect(f.bound, isNull);
-        expect(f.sent('/verify'), isEmpty);
-        await f.tap(tester, 'Import existing identity');
-        await tester.enterText(
-          find.byType(TextField).hitTestable(),
-          f.secondKeys.nsec,
-        );
-        await f.tap(tester, 'Preview identity');
-        await f.tap(tester, 'Import this identity');
-        expect(find.text('Link your identity?'), findsOneWidget);
-        expect(find.textContaining('No backup is uploaded'), findsOneWidget);
-        expect(
-          find.text('Receiving account: owner@example.com'),
-          findsOneWidget,
-        );
-        expect(await f.store.read(), isNull);
-        expect(f.sent('/verify'), isEmpty);
-        expect(f.sent('/enrollment'), isEmpty);
-        expect(f.sent('/nsec-backups'), isEmpty);
-        await f.tap(tester, 'Cancel setup');
-        expect(await f.store.read(), isNull);
-        expect(f.sent('/verify'), isEmpty);
-        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-        openBindLink();
-        await f.settle(tester);
-        await f.tap(tester, 'Create my Buzz identity');
-        expect(f.flow.problem, HostedFlowProblem.unsupportedPlatform);
-        expect(await f.store.read(), isNull);
-        expect(f.bound, isNull);
-        // Once the OS supports sealing, creation still requires an explicit tap.
-        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          const MethodChannel('buzz/hosted_hpke'),
-          (_) async => true,
-        );
-        await f.flow.retry();
-        await f.settle(tester);
-        expect(await f.store.read(), isNull);
-        await f.tap(tester, 'Create my Buzz identity');
-        final saved = (await f.store.read())!;
-        expect(f.bound, saved.pubkey);
-        expect(
-          saved.backup,
-          isNull,
-        ); // Web binding has never promised mobile backup.
-        expect(f.flow.stage, HostedFlowStage.browserReturned);
-
-        // A returning account may already have a saved key from an interrupted
-        // setup. No adoption occurs, so the bind-only gate must ask for consent.
-        await f.flow.signOutAccount();
-        f.subject = 'returning-owner';
-        f.bound = null;
-        await f.store.create(f.secondKeys.nsec);
-        await f.flow.account.exchange(
-          code: 'synthetic-code',
-          verifier: 'v' * 43,
-        );
-        debugDefaultTargetPlatformOverride = null;
-        await f.restart(tester);
-        f.requests.clear();
-        openBindLink();
-        await f.settle(tester);
-        expect(find.text('Link your identity?'), findsOneWidget);
-        expect(find.textContaining('No backup is uploaded'), findsOneWidget);
-        expect(find.text(fullNpub(f.secondKeys.public)!), findsOneWidget);
-        expect((await f.store.read())!.backup, isNull);
-        expect(f.bound, isNull);
-        expect(f.sent('/verify'), isEmpty);
-        await f.tap(tester, 'Cancel setup');
-        expect((await f.store.read())!.pubkey, f.secondKeys.public);
-        expect(f.bound, isNull);
-        expect(f.sent('/verify'), isEmpty);
-
-        // Cancellation and restart retain the key, but never retain approval.
-        await f.restart(tester);
-        openBindLink();
-        await f.settle(tester);
-        expect(find.text('Link your identity?'), findsOneWidget);
-        expect(f.sent('/verify'), isEmpty);
-        await f.tap(tester, 'Link and continue');
-        expect(f.bound, f.secondKeys.public);
-        expect(f.sent('/verify'), hasLength(1));
-        expect(f.sent('/enrollment'), isEmpty);
-        expect(f.sent('/nsec-backups'), isEmpty);
-        expect((await f.store.read())!.backup, isNull);
-        expect(f.flow.stage, HostedFlowStage.browserReturned);
-      } finally {
-        await tester.pumpWidget(const SizedBox.shrink());
-        await tester.pump();
-        debugDefaultTargetPlatformOverride = null;
-        for (final channel in nativeChannels) {
-          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-            channel,
-            null,
-          );
-        }
-        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform_views,
-          null,
-        );
-        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          const MethodChannel('plugins.flutter.io/url_launcher'),
-          null,
-        );
-      }
-    },
-  );
+    }
+  });
 }

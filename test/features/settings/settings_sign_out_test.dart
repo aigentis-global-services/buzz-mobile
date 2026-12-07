@@ -122,6 +122,10 @@ void main() {
       await tester.tap(find.byKey(const Key('settings-sign-out')));
       await tester.pumpAndSettle();
       expect(find.text('Sign out?'), findsOneWidget);
+      expect(
+        find.textContaining('to use Colmenis on this device'),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
       expect(await storage.loadAll(), hasLength(2));
