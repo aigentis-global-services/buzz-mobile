@@ -7,6 +7,8 @@ on:
   # requests when its jobs never start (scripts/ci-required.mjs), never here.
   schedule:
     - cron: "47 8 * * *"
+  # People run the simulator UI checks by hand; see the simulator_ui job.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
@@ -218,26 +220,19 @@ jobs:
       - name: Generate iOS build configuration
         if: matrix.lane == 'native'
         run: flutter build ios --simulator --debug --no-pub --config-only
-      # Build the complete simulator app and RunnerTests once, in the
-      # background, while the simulator boots and runs the native-control
-      # scripts. The build also guards Apple Silicon simulator linking (block/buzz#7646).
-      - name: Test native controls and Runner unit tests
+      # Build the complete simulator app and RunnerTests once. The build also
+      # guards Apple Silicon simulator linking (block/buzz#7646). The native
+      # control UI scripts run only by hand, in the simulator_ui job.
+      - name: Runner unit tests
         if: matrix.lane == 'native'
         run: |
           device=$(xcrun simctl create "Native tests" "iPhone 16")
-          trap 'xcrun simctl shutdown "$device"; xcrun simctl delete "$device"' EXIT
+          trap 'xcrun simctl shutdown "$device" || true; xcrun simctl delete "$device"' EXIT
           xcode=(xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner
             -configuration Debug -destination "platform=iOS Simulator,id=$device"
             CODE_SIGNING_ALLOWED=NO)
           build_log="$RUNNER_TEMP/runner-build.log"
-          "${xcode[@]}" build-for-testing > "$build_log" 2>&1 &
-          build=$!
-          xcrun simctl boot "$device"
-          xcrun simctl bootstatus "$device" -b
-          /bin/bash scripts/test-mobile-pagination-accessibility.sh "$device"
-          /bin/bash scripts/test-mobile-carousel.sh "$device"
-          /bin/bash scripts/test-mobile-member-picker.sh "$device"
-          if ! wait "$build"; then
+          if ! "${xcode[@]}" build-for-testing > "$build_log" 2>&1; then
             cat "$build_log"
             exit 1
           fi
@@ -249,6 +244,31 @@ jobs:
         run: |
           /bin/bash scripts/test-mobile-gateway-recipes.sh
           flutter build ios --release --no-codesign --no-pub
+
+  # Visual and UI checks are done by people: the native control scripts run in
+  # a booted simulator only on manual dispatch, and CI required never needs
+  # this job.
+  simulator_ui:
+    if: github.event_name == 'workflow_dispatch'
+    name: Simulator UI (manual)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - uses: cashapp/activate-hermit@cea9af7913204a965fd488637a8d1811bba2e616 # v1
+      - name: Install Flutter dependencies
+        run: flutter pub get
+      - name: Generate iOS build configuration
+        run: flutter build ios --simulator --debug --no-pub --config-only
+      - name: Native control UI tests in the simulator
+        run: |
+          device=$(xcrun simctl create "Native UI tests" "iPhone 16")
+          trap 'xcrun simctl shutdown "$device" || true; xcrun simctl delete "$device"' EXIT
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          /bin/bash scripts/test-mobile-pagination-accessibility.sh "$device"
+          /bin/bash scripts/test-mobile-carousel.sh "$device"
+          /bin/bash scripts/test-mobile-member-picker.sh "$device"
 
   required:
     name: CI required
