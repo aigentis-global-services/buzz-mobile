@@ -639,6 +639,48 @@ void main() {
     );
   });
 
+  test('a recovery step-up refusal is told apart from other 403s', () async {
+    var code = 'step_up_required';
+    final client = BuilderlabAccountClient(
+      httpClient: MockClient((request) async {
+        if (request.url.path.endsWith('/exchange')) {
+          return http.Response(
+            jsonEncode({'session_credential': 'secret', 'expires_at': expiry}),
+            200,
+          );
+        }
+        if (request.url.path.endsWith('/me')) {
+          return http.Response(
+            jsonEncode({'subject': 'account-1', 'expires_at': expiry}),
+            200,
+          );
+        }
+        return http.Response(
+          jsonEncode({
+            'error': {'code': code, 'message': 'server text'},
+            'correlation_id': 'c',
+          }),
+          403,
+        );
+      }),
+    );
+    await client.exchange(code: 'code', verifier: verifier);
+    await expectLater(
+      client.post('/v1/buzz/nsec-backups/recovery', {}),
+      throwsA(AccountFailure.stepUpRequired),
+    );
+    // The session stays usable for the step-up that follows.
+    expect(client.account, isNotNull);
+    for (final other in ['forbidden', '']) {
+      code = other;
+      await expectLater(
+        client.post('/v1/buzz/nsec-backups/recovery', {}),
+        throwsA(AccountFailure.denied),
+        reason: other,
+      );
+    }
+  });
+
   test('authenticated post accepts only Buzz account routes', () async {
     final client = BuilderlabAccountClient(
       httpClient: MockClient((_) async => fail('no request expected')),

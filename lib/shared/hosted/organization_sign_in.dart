@@ -66,6 +66,21 @@ class OrganizationSignIn extends ChangeNotifier {
   bool _initialized = false;
   bool _disposed = false;
 
+  /// The pending [stepUpForRecovery], answered by its own attempt's outcome.
+  /// Any newer attempt, cancel, sign-out or dispose answers false.
+  Completer<bool>? _stepUp;
+
+  int _nextAttempt() {
+    _settleStepUp(false);
+    return ++_attempt;
+  }
+
+  void _settleStepUp(bool steppedUp) {
+    final pending = _stepUp;
+    _stepUp = null;
+    if (pending != null && !pending.isCompleted) pending.complete(steppedUp);
+  }
+
   /// A sign-out whose session is still saved. Until it is cleared, the
   /// session counts as signed out and the next sign-in clears it first, so a
   /// retired credential is never reused.
@@ -110,7 +125,7 @@ class OrganizationSignIn extends ChangeNotifier {
   Future<void> _begin({required bool clear}) async {
     if (_disposed || status == OrganizationSessionStatus.signingIn) return;
     // Busy before any await, so a second tap cannot start another attempt.
-    final attempt = ++_attempt;
+    final attempt = _nextAttempt();
     failure = null;
     _set(OrganizationSessionStatus.signingIn);
     if (clear) {
@@ -134,11 +149,41 @@ class OrganizationSignIn extends ChangeNotifier {
     }
   }
 
+  /// Signs the member in afresh with `purpose=nsec_recovery`, so the new
+  /// session may recover the organization's backups once within five
+  /// minutes. True once that session is saved; false when there is no
+  /// signed-in member, or the sign-in is cancelled, fails, or completes as
+  /// another account (whose session is never saved). The member's current
+  /// session is kept until the new one replaces it. Each recovery needs its
+  /// own step-up: a retry calls this again.
+  Future<bool> stepUpForRecovery() async {
+    if (_disposed ||
+        _retiring ||
+        account.account == null ||
+        status == OrganizationSessionStatus.signingIn) {
+      return false;
+    }
+    final attempt = _nextAttempt();
+    final steppedUp = _stepUp = Completer<bool>();
+    failure = null;
+    _set(OrganizationSessionStatus.signingIn);
+    try {
+      await browser.start(const {}, purpose: BrowserAuthPurpose.nsecRecovery);
+    } on BrowserAuthFailure catch (error) {
+      if (attempt == _attempt) {
+        failure = error;
+        _set(_currentStatus());
+        _settleStepUp(false);
+      }
+    }
+    return steppedUp.future;
+  }
+
   /// Ends the organization session, so the next sign-in goes through single
   /// sign-on again.
   Future<void> signOut() async {
     if (_disposed) return;
-    final attempt = ++_attempt;
+    final attempt = _nextAttempt();
     failure = null;
     _set(OrganizationSessionStatus.checking);
     try {
@@ -154,7 +199,7 @@ class OrganizationSignIn extends ChangeNotifier {
   }
 
   Future<void> cancel() async {
-    ++_attempt;
+    _nextAttempt();
     try {
       await browser.cancel();
     } on BrowserAuthFailure catch (error) {
@@ -177,6 +222,7 @@ class OrganizationSignIn extends ChangeNotifier {
       if (attempt != _attempt) return;
       failure = error;
       _set(_currentStatus());
+      _settleStepUp(false);
       return;
     }
     if (_disposed || attempt != _attempt) return;
@@ -189,6 +235,8 @@ class OrganizationSignIn extends ChangeNotifier {
     }
     if (_disposed || attempt != _attempt) return;
     _set(OrganizationSessionStatus.signedIn);
+    // Recovery must not wait for the relay to reconnect.
+    _settleStepUp(true);
     await reconnect();
   }
 
@@ -196,6 +244,7 @@ class OrganizationSignIn extends ChangeNotifier {
     if (status != OrganizationSessionStatus.signingIn) return;
     failure = error == BrowserAuthFailure.cancelled ? null : error;
     _set(_currentStatus());
+    _settleStepUp(false);
   }
 
   void _onSubject() {
@@ -221,6 +270,7 @@ class OrganizationSignIn extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _settleStepUp(false);
     account.subjectChanges.removeListener(_onSubject);
     for (final subscription in _subscriptions) {
       unawaited(subscription.cancel());

@@ -182,4 +182,21 @@ void main() {
     expect(codes.single.intent['target'], 'new');
     await auth.dispose();
   });
+
+  test('only a recovery step-up asks the login for its purpose', () async {
+    final logins = <Uri>[];
+    final auth = BrowserAuth(
+      origin: Uri.parse('https://builderlab.example.com'),
+      openBrowser: (uri) async {
+        logins.add(uri);
+        return null;
+      },
+    );
+    await auth.start({'relay': 'wss://example.relay.colmenis.ai'});
+    await auth.start(const {}, purpose: BrowserAuthPurpose.nsecRecovery);
+    expect(logins.first.queryParameters, isNot(contains('purpose')));
+    expect(logins.last.path, '/api/goose/v1/auth/login');
+    expect(logins.last.queryParameters['purpose'], 'nsec_recovery');
+    await auth.dispose();
+  });
 }

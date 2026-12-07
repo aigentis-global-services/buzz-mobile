@@ -16,19 +16,39 @@ Future<String?> organizationBoundPubkey(BuilderlabAccountClient account) async {
   return pubkey.toLowerCase();
 }
 
+/// Why [recoverOrganizationKey] could not ask for the organization's backups.
+enum OrganizationRecoveryFailure {
+  /// The step-up sign-in was cancelled or failed; nothing was asked.
+  stepUpAbandoned,
+
+  /// The tenant refused the stepped-up session (403 `step_up_required`), for
+  /// example because more than five minutes passed. Only a new step-up helps.
+  stepUpExpired,
+}
+
 /// The bound key from the organization's backups, for a member whose key is
 /// not on this device: after signing out, or first use of this device. Null
 /// when no openable backup holds that exact key.
+///
+/// The tenant opens backups only for a session from a fresh sign-in started
+/// with `purpose=nsec_recovery`, used once within five minutes, so [stepUp]
+/// runs that sign-in first, every call: a retry never reuses an earlier
+/// step-up. Recoveries are rate limited, so none is sent without one.
 Future<String?> recoverOrganizationKey(
   BuilderlabAccountClient account,
-  String bound,
-) async {
+  String bound, {
+  required Future<bool> Function() stepUp,
+}) async {
+  if (!await stepUp()) throw OrganizationRecoveryFailure.stepUpAbandoned;
   final Map<String, dynamic> recovered;
   try {
     recovered = await account.post('/v1/buzz/nsec-backups/recovery', {});
   } on AccountFailure catch (error) {
     // A tenant without backups refuses definitively.
     if (error == AccountFailure.rejected) return null;
+    if (error == AccountFailure.stepUpRequired) {
+      throw OrganizationRecoveryFailure.stepUpExpired;
+    }
     rethrow;
   }
   return openRecoveredBackups(recovered)?[bound]?.keys.nsec;

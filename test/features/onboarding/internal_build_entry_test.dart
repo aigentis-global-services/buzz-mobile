@@ -209,6 +209,14 @@ void main() {
         await tester.tap(find.bySemanticsLabel(RegExp('^Use ')));
         await tester.pumpAndSettle();
       }
+      // Recovery always follows its own step-up sign-in, never the session's.
+      expect(tenant.refusedRecoveries, 0);
+      final recovering = row.bound(stored) == _otherKey.public;
+      expect(harness.browserUrls.map((url) => url.queryParameters['purpose']), [
+        null,
+        if (recovering) 'nsec_recovery',
+      ]);
+      expect(tenant.recoveries, recovering ? 1 : 0);
       if (row.expectedError != null) {
         expect(find.text(row.expectedError!), findsOneWidget);
         expect(harness.probes, isEmpty);
@@ -226,6 +234,48 @@ void main() {
       expect(tenant.recoveries, row.backedUp ? 1 : 0);
     }, skip: skip);
   }
+
+  testWidgets(
+    'a cancelled recovery step-up stops without recovering or an error',
+    (tester) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      final tenant = _Tenant()..bound = _otherKey.public;
+      tenant.backups[_otherKey.public] = _otherKey.secret;
+      final harness = _Harness(tester, tenant, cancelStepUp: true);
+      await harness.open();
+      await harness.signIn();
+      expect(
+        harness.browserUrls.last.queryParameters['purpose'],
+        'nsec_recovery',
+      );
+      expect(tenant.recoveries + tenant.refusedRecoveries, 0);
+      expect(await harness.saved(), isEmpty);
+      expect(find.textContaining('Couldn’t'), findsNothing);
+      expect(find.text('Sign in'), findsOneWidget);
+    },
+    skip: skip,
+  );
+
+  testWidgets('a step-up the tenant no longer honors asks to sign in again', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final tenant = _Tenant()
+      ..bound = _otherKey.public
+      ..expireStepUps = true;
+    tenant.backups[_otherKey.public] = _otherKey.secret;
+    final harness = _Harness(tester, tenant);
+    await harness.open();
+    await harness.signIn();
+    expect(tenant.refusedRecoveries, 1);
+    expect(
+      find.text(
+        'Your sign-in to restore your identity expired. Sign in again.',
+      ),
+      findsOneWidget,
+    );
+    expect(await harness.saved(), isEmpty);
+  }, skip: skip);
 
   test('communities on other relays stay stored but hidden and are never '
       'queried', () async {
@@ -273,6 +323,16 @@ class _Tenant {
   String? sealed;
   var enrollments = 0;
   var recoveries = 0;
+
+  /// Recoveries refused for want of a fresh `purpose=nsec_recovery` sign-in.
+  var refusedRecoveries = 0;
+  var sessions = 0;
+
+  /// The session of the latest step-up sign-in, which may recover once.
+  String? recoveryTicket;
+
+  /// Step-ups expire before their recovery arrives, as after five minutes.
+  var expireStepUps = false;
   final expiry = DateTime.now().toUtc().add(const Duration(days: 1));
 
   late final client = MockClient((request) async {
@@ -281,8 +341,13 @@ class _Tenant {
     final Object result;
     switch (path) {
       case '/v1/auth/login/exchange':
+        final code = (jsonDecode(request.body) as Map)['code'];
+        final credential = 'session-${sessions++}';
+        if (code == _Browser.stepUpCode && !expireStepUps) {
+          recoveryTicket = credential;
+        }
         result = {
-          'session_credential': 'session',
+          'session_credential': credential,
           'expires_at': expiry.toIso8601String(),
         };
       case '/v1/auth/me':
@@ -326,6 +391,17 @@ class _Tenant {
         backups[envelope['nostr_pubkey'] as String] = sealed!;
         result = {'stored': true, 'backup_id': envelope['backup_id']};
       case '/v1/buzz/nsec-backups/recovery':
+        final credential = request.headers['X-BB-Session-Credential'];
+        if (credential == null || credential != recoveryTicket) {
+          refusedRecoveries++;
+          return http.Response(
+            jsonEncode({
+              'error': {'code': 'step_up_required', 'message': 'step up'},
+            }),
+            403,
+          );
+        }
+        recoveryTicket = null;
         recoveries++;
         result = {
           'backups': [
@@ -357,9 +433,12 @@ class _Tenant {
 }
 
 class _Harness {
-  _Harness(this.tester, this.tenant);
+  _Harness(this.tester, this.tenant, {this.cancelStepUp = false});
   final WidgetTester tester;
   final _Tenant tenant;
+
+  /// The member dismisses the step-up sign-in's browser.
+  final bool cancelStepUp;
   final relay = 'wss://${OrganizationEnvironment.relayHosts.first}';
   final browserUrls = <Uri>[];
   final probes = <({Community community, Map<String, String> headers})>[];
@@ -419,7 +498,14 @@ class _Harness {
           organizationSignInProvider.overrideWith((ref) {
             final signIn = OrganizationSignIn(
               account: ref.watch(organizationAccountProvider)!,
-              browser: _Browser(browserUrls.add, origin: origin),
+              browser: _Browser((url) {
+                browserUrls.add(url);
+                if (url.queryParameters['purpose'] == 'nsec_recovery') {
+                  if (cancelStepUp) {
+                    throw PlatformException(code: 'cancelled');
+                  }
+                }
+              }, origin: origin),
               reconnect: () async {},
             );
             ref.onDispose(signIn.dispose);
@@ -495,12 +581,17 @@ class _Browser extends BrowserAuth {
               .replace(
                 queryParameters: {
                   'state': uri.queryParameters['state']!,
-                  'code': 'synthetic-code',
+                  'code': uri.queryParameters['purpose'] == 'nsec_recovery'
+                      ? stepUpCode
+                      : 'synthetic-code',
                 },
               )
               .toString();
         },
       );
+
+  /// The code a `purpose=nsec_recovery` sign-in returns.
+  static const stepUpCode = 'step-up-code';
   @override
   Future<void> initialize() async {}
 }

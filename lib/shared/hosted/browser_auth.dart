@@ -17,6 +17,17 @@ import 'organization_environment.dart';
 /// Safe to show as a generic retry prompt. Never carries a URL or server text.
 enum BrowserAuthFailure { restartLogin, cancelled, unavailable, storage }
 
+/// Why a sign-in is started, sent to the organization's login as `purpose`.
+/// An ordinary sign-in sends none.
+enum BrowserAuthPurpose {
+  /// A step-up sign-in that lets the new session recover nsec backups once,
+  /// within five minutes.
+  nsecRecovery('nsec_recovery');
+
+  const BrowserAuthPurpose(this.wire);
+  final String wire;
+}
+
 class BrowserAuthCode {
   const BrowserAuthCode(this.code, this.verifier, this.intent);
   final String code;
@@ -117,7 +128,10 @@ class BrowserAuth {
     }
   });
 
-  Future<void> start(Map<String, String> intent) async {
+  Future<void> start(
+    Map<String, String> intent, {
+    BrowserAuthPurpose? purpose,
+  }) async {
     final generation = ++_generation;
     final uri = await _serial(() async {
       if (jsonEncode(intent).length > 16384) throw BrowserAuthFailure.storage;
@@ -152,6 +166,7 @@ class BrowserAuth {
         path: publicAccount ? '/auth/native' : '/api/goose/v1/auth/login',
         queryParameters: {
           if (!publicAccount) ...{'type': 'cli', 'product': 'buzz'},
+          if (!publicAccount && purpose != null) 'purpose': purpose.wire,
           'returnTo': callback,
           'state': state,
           'code_challenge': base64UrlEncode(

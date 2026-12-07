@@ -55,7 +55,21 @@ class OrganizationAppEntry extends HookConsumerWidget {
             );
           } on AccountIdentityFailure catch (error) {
             if (error != AccountIdentityFailure.absent) rethrow;
-            final nsec = await recoverOrganizationKey(account, bound);
+            final String? nsec;
+            try {
+              nsec = await recoverOrganizationKey(
+                account,
+                bound,
+                stepUp: signIn.stepUpForRecovery,
+              );
+            } on OrganizationRecoveryFailure catch (error) {
+              // A cancelled or failed step-up already shows its own state.
+              if (error == OrganizationRecoveryFailure.stepUpExpired &&
+                  current()) {
+                joinFailed.value = _JoinFailure.stepUpExpired;
+              }
+              return;
+            }
             if (!current()) return;
             if (nsec == null) {
               joinFailed.value = _JoinFailure.notRestored;
@@ -137,6 +151,8 @@ class OrganizationAppEntry extends HookConsumerWidget {
           _JoinFailure.notRestored =>
             'Couldn’t restore your organization identity on this device. '
                 'Sign in on a device that has it, then try again.',
+          _JoinFailure.stepUpExpired =>
+            'Your sign-in to restore your identity expired. Sign in again.',
           null => null,
         } ??
         switch (signIn.failureCode) {
@@ -162,4 +178,4 @@ class OrganizationAppEntry extends HookConsumerWidget {
   }
 }
 
-enum _JoinFailure { failed, notRestored }
+enum _JoinFailure { failed, notRestored, stepUpExpired }
