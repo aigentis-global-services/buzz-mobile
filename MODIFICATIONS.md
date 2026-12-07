@@ -21,3 +21,9 @@ configuration and branding so upstream merges stay cheap:
   `mobile-run-colmenis` and `mobile-build-android-colmenis` recipes.
 - Default hosted community suffix for builds without a Builderlab is
   `relay.colmenis.ai`.
+- Colmenis rebrand, phase A (REQ-001): user-visible "Buzz" text in Dart and
+  native iOS strings reads "Colmenis"; app icons, adaptive icon, splash
+  screens and the in-app mark and wordmark come from the Colmenis A1 v3.1
+  brand kit; light `primary` is Navy `#0A2431`, the `AppColors` accent and
+  dark-mode `tertiary` are Honey `#DDA04A`. Code identifiers, asset file
+  names, wire strings, storage keys and deep-link schemes are unchanged.
